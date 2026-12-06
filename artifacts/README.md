@@ -9,3 +9,5 @@
 Load using `torch.load(path, map_location="cpu", weights_only=True)`. The operator is evaluated through `python -m opentwin.predict`. All physical variables are dimensionless, and the ordered parameter schema is `D,k,a0,a1,a2`. Weight and result-file checksums are in `manifest.json`.
 
 The weights are MIT-licensed research artifacts. They do not represent an electrochemical device calibration, a general-purpose pretrained foundation model or a physically certified simulator. See [methods](../docs/methods.md), [measured results](../results/benchmark.md) and [reproduction](../docs/reproduce.md).
+
+`sensor_design/` contains three fitted **single-case** PINN checkpoints for uniform, neural-selected and numerical-selected eight-point layouts. These are integration-study fits, not newly amortized inverse models. They use the known source recorded in each checkpoint and the measured observation archives under `results/sensor_design/`.

@@ -1,0 +1,395 @@
+{
+  "configuration": {
+    "checkpoint": "artifacts/operator.pt",
+    "nominal": [
+      0.105,
+      1.4
+    ],
+    "source": [
+      2.1,
+      0.15,
+      -0.12
+    ],
+    "budget": 8,
+    "sigma": 0.01,
+    "repeats": 24,
+    "pinn_steps": 3000,
+    "seed": 20261206,
+    "output": "outputs/sensor_design"
+  },
+  "candidate_count": 90,
+  "measurement_budget": 8,
+  "nominal_parameters": [
+    0.105,
+    1.4
+  ],
+  "source": [
+    2.1,
+    0.15,
+    -0.12
+  ],
+  "selection_uses_generating_parameters_or_measurements": false,
+  "selection_parameter_scaling": "Declared physical interval widths; no prior distribution",
+  "jacobian_relative_l2_error_neural_vs_numerical": 0.07732983493607126,
+  "numerical_half_step_relative_change": 2.257841906743464e-07,
+  "layouts": {
+    "uniform": {
+      "indices": [
+        2,
+        6,
+        29,
+        33,
+        56,
+        60,
+        83,
+        87
+      ],
+      "coordinates": [
+        [
+          0.30000000000000004,
+          0.1
+        ],
+        [
+          0.7000000000000001,
+          0.1
+        ],
+        [
+          0.30000000000000004,
+          0.4
+        ],
+        [
+          0.7000000000000001,
+          0.4
+        ],
+        [
+          0.30000000000000004,
+          0.7000000000000001
+        ],
+        [
+          0.7000000000000001,
+          0.7000000000000001
+        ],
+        [
+          0.30000000000000004,
+          1.0
+        ],
+        [
+          0.7000000000000001,
+          1.0
+        ]
+      ],
+      "neural_information": {
+        "singular_values": [
+          82.65192427401439,
+          4.436471700122576
+        ],
+        "rank": 2,
+        "condition_number": 18.630102897248456,
+        "unregularized_logdet": 11.808995009192964,
+        "local_linear_error_correlation": -0.9938273373616722
+      },
+      "numerical_information": {
+        "singular_values": [
+          77.58554356630734,
+          5.035230422753013
+        ],
+        "rank": 2,
+        "condition_number": 15.408538845753046,
+        "unregularized_logdet": 11.935680809820397,
+        "local_linear_error_correlation": -0.9908531468719558
+      }
+    },
+    "neural_design": {
+      "indices": [
+        85,
+        28,
+        58,
+        82,
+        67,
+        88,
+        49,
+        83
+      ],
+      "coordinates": [
+        [
+          0.5,
+          1.0
+        ],
+        [
+          0.2,
+          0.4
+        ],
+        [
+          0.5,
+          0.7000000000000001
+        ],
+        [
+          0.2,
+          1.0
+        ],
+        [
+          0.5,
+          0.8
+        ],
+        [
+          0.8,
+          1.0
+        ],
+        [
+          0.5,
+          0.6
+        ],
+        [
+          0.30000000000000004,
+          1.0
+        ]
+      ],
+      "neural_information": {
+        "singular_values": [
+          105.3457246367046,
+          9.992950354337623
+        ],
+        "rank": 2,
+        "condition_number": 10.542004203090768,
+        "unregularized_logdet": 13.91825487355877,
+        "local_linear_error_correlation": -0.9817925629471629
+      },
+      "numerical_information": {
+        "singular_values": [
+          100.54604541466908,
+          10.55897545984957
+        ],
+        "rank": 2,
+        "condition_number": 9.52232968027956,
+        "unregularized_logdet": 13.935184077256233,
+        "local_linear_error_correlation": -0.9777200814266716
+      }
+    },
+    "numerical_design": {
+      "indices": [
+        85,
+        37,
+        58,
+        82,
+        67,
+        73,
+        28,
+        76
+      ],
+      "coordinates": [
+        [
+          0.5,
+          1.0
+        ],
+        [
+          0.2,
+          0.5
+        ],
+        [
+          0.5,
+          0.7000000000000001
+        ],
+        [
+          0.2,
+          1.0
+        ],
+        [
+          0.5,
+          0.8
+        ],
+        [
+          0.2,
+          0.9
+        ],
+        [
+          0.2,
+          0.4
+        ],
+        [
+          0.5,
+          0.9
+        ]
+      ],
+      "neural_information": {
+        "singular_values": [
+          101.30185579748517,
+          9.961618045207738
+        ],
+        "rank": 2,
+        "condition_number": 10.169217022551747,
+        "unregularized_logdet": 13.833688487288828,
+        "local_linear_error_correlation": -0.9804492838662808
+      },
+      "numerical_information": {
+        "singular_values": [
+          97.78703562808136,
+          11.542988364235148
+        ],
+        "rank": 2,
+        "condition_number": 8.471552819984224,
+        "unregularized_logdet": 14.057740385619304,
+        "local_linear_error_correlation": -0.9718525419499547
+      }
+    }
+  },
+  "repeated_inversion": {
+    "uniform": {
+      "parameter_rmse": [
+        0.016245101310358775,
+        0.3099459939182711
+      ],
+      "mean_relative_parameter_error_pct": [
+        19.39038761174481,
+        22.24483953149992
+      ],
+      "per_case_rmse": [
+        [
+          0.01625915774500136,
+          0.3157365294610378
+        ],
+        [
+          0.01756013405385245,
+          0.3396182761495394
+        ],
+        [
+          0.014798359070699523,
+          0.2704984804154531
+        ]
+      ],
+      "optimizer_success_fraction": 1.0,
+      "numerical_solver_calls": 3350
+    },
+    "neural_design": {
+      "parameter_rmse": [
+        0.00826994215634097,
+        0.14198367555651037
+      ],
+      "mean_relative_parameter_error_pct": [
+        7.150414594924451,
+        12.356944354195548
+      ],
+      "per_case_rmse": [
+        [
+          0.007320801112589468,
+          0.12227204331143286
+        ],
+        [
+          0.0031007148078694338,
+          0.06259049678687087
+        ],
+        [
+          0.011915001827857376,
+          0.20398546396748218
+        ]
+      ],
+      "optimizer_success_fraction": 1.0,
+      "numerical_solver_calls": 2884
+    },
+    "numerical_design": {
+      "parameter_rmse": [
+        0.008524493294906439,
+        0.1469350732369241
+      ],
+      "mean_relative_parameter_error_pct": [
+        7.40869128158611,
+        12.637144936182429
+      ],
+      "per_case_rmse": [
+        [
+          0.007607515404888257,
+          0.13204435383946322
+        ],
+        [
+          0.0033372730755454752,
+          0.058087354834721036
+        ],
+        [
+          0.012206116318810894,
+          0.2096661514619005
+        ]
+      ],
+      "optimizer_success_fraction": 1.0,
+      "numerical_solver_calls": 2800
+    }
+  },
+  "pinn": {
+    "uniform": {
+      "parameters": [
+        0.0857754722237587,
+        1.5168242454528809
+      ],
+      "true_parameters": [
+        0.07,
+        1.8
+      ],
+      "relative_parameter_error_pct": [
+        22.536388891083842,
+        15.731986363728844
+      ],
+      "unseen_point_neural_field_rmse": 0.006231358662272082,
+      "unseen_point_numerical_replay_rmse": 0.0062491656444794595,
+      "final_loss_components": {
+        "step": 3000,
+        "data_mse": 2.3401212274620775e-06,
+        "residual_mse": 0.0011457167565822601,
+        "parameters": [
+          0.0857754722237587,
+          1.5168242454528809
+        ]
+      }
+    },
+    "neural_design": {
+      "parameters": [
+        0.08513011783361435,
+        1.5546603202819824
+      ],
+      "true_parameters": [
+        0.07,
+        1.8
+      ],
+      "relative_parameter_error_pct": [
+        21.614454048020487,
+        13.629982206556534
+      ],
+      "unseen_point_neural_field_rmse": 0.007667262347727673,
+      "unseen_point_numerical_replay_rmse": 0.006318449111784204,
+      "final_loss_components": {
+        "step": 3000,
+        "data_mse": 7.902264769654721e-06,
+        "residual_mse": 0.001101648434996605,
+        "parameters": [
+          0.08513011783361435,
+          1.5546603202819824
+        ]
+      }
+    },
+    "numerical_design": {
+      "parameters": [
+        0.08623244613409042,
+        1.5106923580169678
+      ],
+      "true_parameters": [
+        0.07,
+        1.8
+      ],
+      "relative_parameter_error_pct": [
+        23.189208762986308,
+        16.072646776835125
+      ],
+      "unseen_point_neural_field_rmse": 0.008166098573466155,
+      "unseen_point_numerical_replay_rmse": 0.006421815955371199,
+      "final_loss_components": {
+        "step": 3000,
+        "data_mse": 1.612558298802469e-05,
+        "residual_mse": 0.0015553571283817291,
+        "parameters": [
+          0.08623244613409042,
+          1.5106923580169678
+        ]
+      }
+    }
+  },
+  "total_seconds": 190.97352810000302,
+  "checkpoint_sha256": "6a6a14d1bbc80384c7792333f0db1f642e0a72a362a4db4ff674cae06dd3f86b",
+  "torch": "2.12.0+cpu"
+}

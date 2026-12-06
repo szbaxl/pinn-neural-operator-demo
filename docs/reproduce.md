@@ -99,3 +99,12 @@ The operator uses the included `artifacts/inverse_operator.pt`; the PINN fits a 
 Tests cover the analytic linear limit, second-order spatial convergence, exact initial/boundary values, nonlinear solver observation consistency, declared source bounds, disjoint OOD diffusivity range, a manufactured autograd PDE residual, operator parameter sensitivities against finite differences, paired/shared forward consistency and posterior quadrature normalization. CI runs these invariants on CPU; it does not silently retrain the entire experiment.
 
 The discrepancy-correction test also changes every non-anchor reference row and verifies that the correction prediction is unchanged, checking that benchmark-only reference data does not enter the fit.
+
+## Sensor design and identifiability
+
+```bash
+python -m opentwin.plan_sensors --method neural --source 2.1 0.15 -0.12 --budget 8 --output outputs/sensor_plan.json
+python -m opentwin.sensor_experiment --output outputs/sensor_design
+```
+
+The full study generates 216 numerical inverse fits and three PINN optimizations. See [sensor-design.md](sensor-design.md) for protocols and runtime scope. Eight-point layouts connect to the per-case PINN, not the fixed-20-point inverse encoder or conditional flow.

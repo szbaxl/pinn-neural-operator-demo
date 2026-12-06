@@ -53,3 +53,13 @@ python -m opentwin.sample_posterior --observations results/posterior.npz --sourc
 项目使用无量纲的一维扩散反应模型，数据全部合成。它没有描述离子迁移、电势耦合、界面电化学或铁电极化，未通过真实实验数据验证。源函数属于三个系数控制的有限维子空间，贝叶斯后验也只包含两个未知量。
 
 这是一套比普通教学示例更完整的研究原型，仍需要多随机种子、真实数据和更复杂的物理模型才能支持论文级结论。PDE 残差变小不等于真实系统误差被严格控制；代理预测准确也不自动保证后验和逆向设计准确。
+
+## 测量点规划与参数可辨识性扩展
+
+新增了基于参数灵敏度的自动布点：在采集数据前，从候选时空位置中选出固定数量的测量点，并检查这些观测能否更好地区分扩散系数与反应系数。包含独立数值灵敏度校验、216 次带噪数值反演和三种布局的 PINN 集成验证。
+
+```bash
+python -m opentwin.plan_sensors --method neural --source 2.1 0.15 -0.12 --budget 8 --output outputs/sensor_plan.json
+```
+
+在相同 8 个测量点预算下，重复数值反演中 D、k 的 RMSE 分别下降约 49% 和 54%；PINN 单次结果没有在所有指标上改善，报告保留了这一限制。[方法说明](docs/sensor-design.md)、[实测结果](results/sensor-design.md)、[开发日志](docs/development-log.md)。

@@ -4,6 +4,9 @@
     "artifacts/inverse_operator.pt": "c56347a51ef2b9be9abc20824383318c7fc1f017639f8cdfac9a0665d8f7d64e",
     "artifacts/inverse_pinn.pt": "44892e416c9d16e0d4acb260aee656ae0ebfc363dc047b00a3b21945448b2b87",
     "artifacts/operator.pt": "6a6a14d1bbc80384c7792333f0db1f642e0a72a362a4db4ff674cae06dd3f86b",
+    "artifacts/sensor_design/neural_design_pinn.pt": "cc77ffe2b9a523f3c83267929605c308c52ea4274c6b9bb3a019e1d465322cfc",
+    "artifacts/sensor_design/numerical_design_pinn.pt": "2f1e3f4f5d1e09d2a98203959687c02e46d9efd34f8318a1fc1efb8d8bedaea6",
+    "artifacts/sensor_design/uniform_pinn.pt": "c0a87a9249d4ba6cb3345cd590822e5290e87042295c1aeb314f89a6b00b1a19",
     "results/conditional/calibration.npz": "cd9c41dffd8c7ea9664415434c9e73c31edb81a7b0f1dc9ff94932c33676c44a",
     "results/conditional/posterior_samples.npz": "5874175e9100e2d6e673e6fbb8e0c2eaf9c4bda80c98b3d1ed48d624a337830a",
     "results/conditional/simulations.npz": "d6f3d07ffc388ccaa9f324ddf719b1518e46ea61115d0635ef2b8ad141805e34",
@@ -12,6 +15,10 @@
     "results/fields.npz": "0a0ed957df9d9613257e9c76083a45be5d0d8e729a2b131835d4daab9a247611",
     "results/observations.npz": "35fa35a072a4e92747d6a25edf24e90acbce8af9ba452a093d94e1146d976de4",
     "results/posterior.npz": "d807426e2dd1c2d44bbbd046c33cfa19abaaaa2a1eb316333e621c33f1b3d5e9",
+    "results/sensor_design/neural_design_observations.npz": "d1a21b89243ef5c5052c4cb5be081347af79e4e9ad57bca55cb8020563cdd585",
+    "results/sensor_design/numerical_design_observations.npz": "1919f8bc68e1fe3b836099e3164321723d914650a6da41990fdc67cf70a71940",
+    "results/sensor_design/results.npz": "5df69e64c2e215600b1f5244f6d9889bc4af8e41bc6f4bfaf94e14bd49584e28",
+    "results/sensor_design/uniform_observations.npz": "96a70a91eb9e8387e96c6c6ef8b4877ab52edf0eeb327c270a86d89545ddc2af",
     "results/training_data.npz": "e872dfe76458ae0a6b971c681b0ad8f8b92bea7a469654ca0dffb69849a9b44f"
   }
 }

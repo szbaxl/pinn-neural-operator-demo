@@ -12,6 +12,16 @@ A reproducible scientific machine-learning project combining **DeepONet**, **phy
 
 ![Measured forward, inverse and design experiments](figures/overview.png)
 
+## Measurement planning extension
+
+Use parameter sensitivities to select informative observation coordinates before collecting data. The extension compares uniform, neural-sensitivity and numerical-sensitivity layouts at equal budgets, checks local identifiability, repeats deterministic inverse fits under noise, and runs selected layouts through the existing inverse PINN.
+
+```bash
+python -m opentwin.plan_sensors --method neural --source 2.1 0.15 -0.12 --budget 8 --output outputs/sensor_plan.json
+```
+
+[Method and CLI](docs/sensor-design.md) · [Measured study](results/sensor-design.md) · [Development log](docs/development-log.md)
+
 ## A complete experiment, with independent checks
 
 | Component | Implemented method | Evidence |
