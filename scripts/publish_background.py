@@ -15,7 +15,7 @@ import urllib.request
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--owner", default="szbaxl")
-    parser.add_argument("--repository", default="operator-pinn-digital-twin")
+    parser.add_argument("--repository", default="pinn-neural-operator-demo")
     args = parser.parse_args()
     if not all(re.fullmatch(r"[A-Za-z0-9_.-]+", v) for v in (args.owner, args.repository)):
         raise ValueError("Invalid account or repository name")
@@ -56,7 +56,7 @@ def main():
         if error.code != 404:
             raise
         repository = request("/user/repos", {"name": args.repository, "private": False,
-            "description": "Physics-informed DeepONet, inverse PINN, Bayesian calibration and independently verified inverse design",
+            "description": "Hands-on demos of PINNs, DeepONet and inverse problems, with conditional flows and sensor-design experiments",
             "auto_init": False})
     remote = repository["clone_url"]
     expected = f"https://github.com/{args.owner}/{args.repository}.git"

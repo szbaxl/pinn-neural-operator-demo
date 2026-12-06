@@ -18,7 +18,7 @@ def create_figures(directory):
         "axes.spines.right": False, "text.color": ink, "axes.titleweight": "bold",
         "figure.facecolor": "#f8fafc", "savefig.facecolor": "#f8fafc"})
     fig, axes = plt.subplots(2, 3, figsize=(14, 8), constrained_layout=True)
-    fig.suptitle("OpenTwin  /  Conditional generation of physical parameters", fontsize=20,
+    fig.suptitle("PINN & Neural Operator Demo / Conditional posterior estimation", fontsize=20,
                  fontweight="bold", x=.02, ha="left")
     samples, reference = data["samples"], data["reference"]
     ax = axes[0, 0]

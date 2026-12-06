@@ -20,7 +20,7 @@ def create_figures(directory):
         "axes.spines.right": False, "axes.labelcolor": INK, "text.color": INK, "axes.titleweight": "bold",
         "figure.facecolor": "#f8fafc", "axes.facecolor": "white", "savefig.facecolor": "#f8fafc"})
     fig, axes = plt.subplots(2, 3, figsize=(14, 8.2), constrained_layout=True)
-    fig.suptitle("OpenTwin  /  From a PDE to an inverse decision", fontsize=21, fontweight="bold", x=.02, ha="left")
+    fig.suptitle("PINN & Neural Operator Demo / Forward and inverse problems", fontsize=21, fontweight="bold", x=.02, ha="left")
     shape = (len(fields["t"]), len(fields["x"]))
     truth, prediction = fields["test_truth"][0].reshape(shape), fields["test_physics_informed"][0].reshape(shape)
     for ax, z, title, cmap in zip(axes[0], (truth, prediction, np.abs(truth-prediction)),

@@ -1,8 +1,8 @@
-# OpenTwin · Operator Learning & Physics-Informed Inference
+# PINN & Neural Operator Demo
 
-**Learn a solution operator. Infer hidden physics. Verify an inverse design.**
+**Hands-on practice with PINNs, DeepONet and PDE inverse problems.**
 
-A reproducible scientific machine-learning project combining **DeepONet**, **physics-informed operator training**, an **inverse PINN**, **Bayesian parameter inference** and **conditional generative posterior estimation**. A nonlinear diffusion-reaction system makes every result independently checkable without proprietary device data.
+A hands-on technical demo project combining **DeepONet**, **physics-informed operator training**, an **inverse PINN**, **Bayesian parameter inference** and **conditional generative posterior estimation**. A nonlinear diffusion-reaction system makes every result independently checkable without proprietary device data.
 
 [中文](README.zh-CN.md) · [Methods](docs/methods.md) · [Reproduce](docs/reproduce.md) · [Measured benchmark](results/benchmark.md) · [Research scope](docs/research-scope.md)
 

@@ -16,7 +16,7 @@ def create_figures(directory):
                         "axes.spines.right": False, "axes.titleweight": "bold", "text.color": ink,
                         "figure.facecolor": "#f8fafc", "savefig.facecolor": "#f8fafc"})
     fig, axes = plt.subplots(2, 3, figsize=(14, 8), constrained_layout=True)
-    fig.suptitle("OpenTwin  /  Deterministic physics-informed inverse prediction", fontsize=20,
+    fig.suptitle("PINN & Neural Operator Demo / Inverse prediction", fontsize=20,
                  fontweight="bold", x=.02, ha="left")
     for j, label in enumerate(("Diffusivity D", "Reaction k")):
         ax = axes[0, j]

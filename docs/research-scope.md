@@ -1,6 +1,6 @@
 # Connection to physics-informed device digital twins
 
-The motivating research combines a physical simulator, uncertain parameter inference, a neural surrogate and inverse design from sparse measurements. OpenTwin implements those transferable methods in a simpler transport-reaction domain so that every stage has a numerical reference.
+The motivating research combines a physical simulator, uncertain parameter inference, a neural surrogate and inverse design from sparse measurements. This demo implements those transferable methods in a simpler transport-reaction domain so that every stage has a numerical reference.
 
 | Research requirement | Implemented here | Not yet established |
 |---|---|---|

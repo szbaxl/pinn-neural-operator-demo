@@ -18,7 +18,7 @@ def create_figures(directory):
         'axes.spines.right': False, 'axes.titleweight': 'bold', 'text.color': '#172b45',
         'figure.facecolor': '#f8fafc', 'savefig.facecolor': '#f8fafc'})
     fig, axes = plt.subplots(2, 3, figsize=(14, 8), constrained_layout=True)
-    fig.suptitle('OpenTwin  /  Which measurements make an inverse problem informative?',
+    fig.suptitle('PINN & Neural Operator Demo / Measurement planning',
                  fontsize=19, fontweight='bold', x=.02, ha='left')
     points = data['candidate_points']
     for ax, name, label, color in zip(axes[0], names, labels, colors):

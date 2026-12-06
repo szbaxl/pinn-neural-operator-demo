@@ -1,5 +1,14 @@
 # Development log
 
+## 2026-12-06 — Clearer technical-practice naming
+
+- Renamed the project to **PINN & Neural Operator Demo** to communicate its hands-on learning/practice scope.
+- Updated the bilingual introduction, package metadata, repository description, publishing defaults and figure headings.
+- Kept the internal Python import name `opentwin` so existing commands and checkpoints remain compatible.
+- Re-rendered presentation figures from the existing measured results; no retraining or metric changes were needed.
+- All 22 existing tests passed after the naming update.
+
+
 ## 2026-12-06 — Measurement planning and inverse identifiability
 
 - Added automatic-differentiation and independent numerical parameter sensitivities.
