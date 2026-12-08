@@ -1,4 +1,4 @@
-"""Deterministic local sensor design and sensitivity/identifiability diagnostics."""
+"""Local sensitivity analysis and greedy measurement selection."""
 import numpy as np
 import torch
 from scipy.optimize import least_squares
@@ -23,7 +23,7 @@ def neural_sensitivities(model, nominal, source, coordinates):
 
 
 def numerical_sensitivities(nominal, source, coordinates, nx=129, relative_step=1e-3):
-    """Independent central differences in normalized-parameter coordinates."""
+    """Central differences with respect to normalized parameters."""
     nominal = np.asarray(nominal, dtype=float)
     if nominal.shape != (2,) or not np.isfinite(nominal).all() or relative_step <= 0:
         raise ValueError('Expected two finite nominal parameters and a positive step')
@@ -41,7 +41,7 @@ def numerical_sensitivities(nominal, source, coordinates, nx=129, relative_step=
 
 
 def greedy_d_optimal(jacobian, budget, sigma=.01, ridge=1e-6):
-    """Select distinct rows by local regularized logdet gain, without a prior."""
+    """Greedily select distinct rows by regularized log determinant."""
     jacobian = np.asarray(jacobian, dtype=float)
     if (jacobian.ndim != 2 or jacobian.shape[1] != 2 or not np.isfinite(jacobian).all()
         or not isinstance(budget, (int, np.integer)) or not 1 <= budget <= len(jacobian)
@@ -94,7 +94,7 @@ def uniform_indices(points, budget):
 
 
 def fit_numerical(coordinates, measured, source, sigma=.01, initial=(.105, 1.4), nx=65):
-    """Bounded deterministic least squares; no parameter labels or posterior."""
+    """Fit physical parameters by bounded nonlinear least squares."""
     width, low = BOUNDS[:2, 1]-BOUNDS[:2, 0], BOUNDS[:2, 0]
     start = (np.asarray(initial)-low)/width
     if np.any(start <= 0) or np.any(start >= 1):

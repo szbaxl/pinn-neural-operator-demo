@@ -1,4 +1,4 @@
-"""Run a saved operator on a requested space-time grid; no solver call."""
+"""Evaluate a saved forward operator on a space-time grid."""
 import argparse
 import json
 from pathlib import Path

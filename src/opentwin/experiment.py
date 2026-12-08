@@ -1,4 +1,4 @@
-"""Reproducible reference -> operator -> PINN -> Bayesian inverse -> design study."""
+"""Run the forward, inverse and source-design experiments."""
 import argparse
 import copy
 import hashlib
@@ -73,12 +73,12 @@ def run(args):
             report["operator"][name][label] = metrics
             predictions[f"{name}_{label}"] = pred
             predictions[f"{name}_{label}_errors"] = errors
-    # Resolution check uses a held-out case and an independently refined solver.
+    # Compare solver resolutions on a held-out case.
     check = sets["test"][0][0]
     _, _, coarse = solve(check, nx=65)
     _, _, refined = solve(check, nx=129)
     report["reference_refinement_relative_l2"] = float(np.linalg.norm(coarse-refined[:, ::2])/np.linalg.norm(refined[:, ::2]))
-    # Controlled latency on identical single-case output grids (not batched throughput).
+    # Time one case at a time on the same output grid.
     theta_t, coords_t = torch.tensor(check[None], dtype=torch.float32), torch.tensor(sets["test"][1], dtype=torch.float32)
     with torch.no_grad():
         hybrid(theta_t, coords_t)
@@ -92,7 +92,7 @@ def run(args):
     numerical = (time.perf_counter()-tic)/5
     report["single_case_timing_ms"] = {"operator_forward": forward*1000, "numerical_solver": numerical*1000,
                                        "includes_training_or_inverse": False}
-    # Sparse observations are fresh high-resolution measurements, not training labels.
+    # Generate the inverse-case observations on a finer grid.
     truth_theta = np.array([.07, 1.8, 2.1, .15, -.12])
     ox, ot = np.meshgrid([.2, .4, .6, .8], [.15, .3, .5, .75, 1.])
     obs_coords = np.c_[ox.ravel(), ot.ravel()]
@@ -104,7 +104,7 @@ def run(args):
     report["inverse_pinn"] = {"estimated_parameters": pinn_theta[:2].tolist(), "true_parameters": truth_theta[:2].tolist(),
         "relative_parameter_errors": (np.abs(pinn_theta[:2]-truth_theta[:2])/truth_theta[:2]).tolist(),
         "sparse_observations": len(measured), "final_history": pinn_history[-1]}
-    # Estimate a single diagonal model-error scale using independent validation cases.
+    # Estimate one observation-error scale from validation cases.
     val_predictions = operator_observations(hybrid, va[0], obs_coords)
     val_truth = np.stack([observe(v, obs_coords) for v in va[0]])
     discrepancy = float(np.mean((val_predictions-val_truth)**2)**.5)

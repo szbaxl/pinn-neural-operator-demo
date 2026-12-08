@@ -1,7 +1,4 @@
-"""Create a public GitHub repository and push using local Git credentials.
-
-No browser interaction; credentials remain in memory and are never printed.
-"""
+"""Push the project to GitHub using saved Git credentials."""
 import argparse
 import json
 import os
@@ -22,8 +19,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     env = os.environ.copy()
     env.update(GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
-    # urllib detects the Windows system proxy; Git only reads explicit settings.
-    # Forward it to this subprocess without changing global Git/network settings.
+    # Pass the Windows system proxy to Git for this process.
     proxies = urllib.request.getproxies()
     if proxies.get("https"):
         env.setdefault("HTTPS_PROXY", proxies["https"])

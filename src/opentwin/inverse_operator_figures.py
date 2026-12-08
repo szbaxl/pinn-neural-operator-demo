@@ -1,4 +1,4 @@
-"""Deterministic inverse-operator comparisons, generated from measured results."""
+"""Plot inverse-operator fits and parameter errors."""
 import json
 from pathlib import Path
 import matplotlib

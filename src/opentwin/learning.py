@@ -1,4 +1,4 @@
-"""Paired data-only / physics-regularized training and sparse inverse PINN."""
+"""Training loops for DeepONet and the inverse PINN."""
 import copy
 import time
 import numpy as np

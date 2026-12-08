@@ -1,4 +1,4 @@
-"""Generate conditional physical-parameter samples without a PDE solve or grid."""
+"""Sample physical parameters from the conditional flow."""
 import argparse
 import json
 from pathlib import Path

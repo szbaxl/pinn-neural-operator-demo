@@ -1,4 +1,4 @@
-"""Plan future measurement coordinates without access to generating parameters."""
+"""Select measurement coordinates at a nominal parameter point."""
 import argparse
 import json
 from pathlib import Path

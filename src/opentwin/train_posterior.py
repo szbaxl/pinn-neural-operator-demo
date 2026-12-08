@@ -1,4 +1,4 @@
-"""Simulation-based conditional generative posterior learning and validation."""
+"""Train a conditional flow on noisy PDE observations."""
 import argparse
 import copy
 import hashlib
@@ -141,13 +141,13 @@ def run(args):
     if not np.allclose(reference["coordinates"], observation_layout()):
         raise ValueError("Reference observations do not match fixed sensor layout")
     main_c = torch.tensor(conditions(reference["measurements"][None], args.source, args.sigma))
-    model.sample(main_c, 32)  # warm-up, not timed
+    model.sample(main_c, 32)  # Warm up before timing.
     start = time.perf_counter()
     samples = model.sample(main_c, args.samples, generator=torch.Generator().manual_seed(args.seed+300)).numpy()[0]
     metrics["main_sampling_seconds"] = time.perf_counter()-start
     metrics["main"], mass = grid_comparison(model, args.reference, main_c, samples)
     metrics["calibration"], calibration_data = calibration(model, data["calibration"], args.seed+400)
-    # Independent PDE posterior-predictive replay: not used for training or selection.
+    # Replay posterior draws with the finer PDE solver.
     subset = samples[np.linspace(0, len(samples)-1, 64).astype(int)]
     predicted = np.stack([observe(np.r_[p, args.source], observation_layout(), nx=129) for p in subset])
     metrics["posterior_predictive_mean_rmse"] = float(np.mean((predicted.mean(0)-reference["measurements"])**2)**.5)

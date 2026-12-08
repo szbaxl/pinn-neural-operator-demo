@@ -1,4 +1,4 @@
-"""Reproducible measurement design and non-Bayesian inverse validation."""
+"""Compare measurement layouts with noisy inverse fits."""
 import argparse
 import hashlib
 import json
@@ -44,7 +44,7 @@ def run(args):
               'jacobian_relative_l2_error_neural_vs_numerical': float(np.linalg.norm(neural-numerical)/np.linalg.norm(numerical)),
               'numerical_half_step_relative_change': float(np.linalg.norm(numerical-refined)/np.linalg.norm(refined)),
               'layouts': layout_report, 'repeated_inversion': {}, 'pinn': {}}
-    # All layouts are fixed before generating truth/noise. None is retuned per case.
+    # Fix layouts before generating measurements.
     truths = np.array([[.07, 1.8], [.045, 2.2], [.15, .6]])
     rng = np.random.default_rng(args.seed)
     noise = rng.normal(0, args.sigma, (len(truths), args.repeats, len(points)))
@@ -69,7 +69,7 @@ def run(args):
             'per_case_rmse': np.sqrt(np.mean(error**2, axis=1)).tolist(),
             'optimizer_success_fraction': float(success[name].mean()),
             'numerical_solver_calls': int(counts[name].sum())}
-    # Actual PINN use at one common noise realization; it receives no true D,k.
+    # Fit each layout to the same noise realization.
     query_x, query_t = np.meshgrid([.15, .35, .55, .75, .85], [.125, .375, .625, .875])
     validation_points = np.c_[query_x.ravel(), query_t.ravel()]
     validation_truth = observe(np.r_[truths[0], source], validation_points, nx=129)

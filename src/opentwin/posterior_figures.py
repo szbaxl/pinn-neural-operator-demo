@@ -1,4 +1,4 @@
-"""Conditional generative posterior diagnostics from saved measured results."""
+"""Plot conditional posterior and coverage diagnostics."""
 import json
 from pathlib import Path
 import matplotlib

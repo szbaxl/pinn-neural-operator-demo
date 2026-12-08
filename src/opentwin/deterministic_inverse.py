@@ -1,4 +1,4 @@
-"""Deterministic physics-informed inverse operator: observations -> parameters -> field."""
+"""Observation encoder and field decoder for parameter estimation."""
 import numpy as np
 import torch
 from torch import nn

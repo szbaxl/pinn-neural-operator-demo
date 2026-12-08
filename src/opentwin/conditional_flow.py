@@ -1,4 +1,4 @@
-"""Conditional RealNVP neural posterior estimator with bounded physical support."""
+"""Conditional RealNVP for bounded physical parameters."""
 import math
 import numpy as np
 import torch
@@ -30,8 +30,8 @@ class AffineCoupling(nn.Module):
 class ConditionalPosterior(nn.Module):
     """q(D,k | 20 fixed-location observations, known source, known noise).
 
-    The observation geometry is part of the saved contract, not a learned input.
-    Exact-density Gaussian flow in logit coordinates, then a bounded transform.
+    The checkpoint fixes the observation layout. A logit transform keeps
+    parameter samples within the physical bounds.
     """
     def __init__(self, width=96, layers=6):
         super().__init__()

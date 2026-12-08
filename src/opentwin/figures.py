@@ -1,4 +1,4 @@
-"""Publication-style static figures generated solely from measured artifacts."""
+"""Plot the forward, inverse and source-design results."""
 import json
 from pathlib import Path
 import matplotlib

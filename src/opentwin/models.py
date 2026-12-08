@@ -1,4 +1,4 @@
-"""DeepONet with exact boundary/initial conditions and an inverse PINN."""
+"""DeepONet and inverse PINN models."""
 import math
 import numpy as np
 import torch
@@ -19,7 +19,7 @@ def torch_source(x, coefficients):
 def encode(theta):
     sensors = torch.as_tensor(SENSORS, dtype=theta.dtype, device=theta.device)
     sampled = torch_source(sensors[None, :], theta[:, 2:, None].transpose(1, 2))
-    # Physical bounds are declared a priori, not estimated from held-out data.
+    # Scale parameters using the fixed physical intervals.
     limits = torch.as_tensor(BOUNDS[:2], dtype=theta.dtype, device=theta.device)
     scaled = 2*(theta[:, :2]-limits[:, 0])/(limits[:, 1]-limits[:, 0])-1
     return torch.cat([sampled/2., scaled], dim=-1)
@@ -32,7 +32,7 @@ def features(xt):
 
 
 def envelope(xt):
-    # Polynomial form gives bit-exact zeros at x=0,1 and t=0.
+    # The envelope vanishes at both boundaries and at t=0.
     return 4*xt[..., 0]*(1-xt[..., 0])*xt[..., 1]
 
 
@@ -45,12 +45,12 @@ class DeepONet(nn.Module):
         self.bias = nn.Parameter(torch.zeros(()))
 
     def forward(self, theta, xt):
-        """Batch of operators at a shared [points,2] query mesh."""
+        """Evaluate a parameter batch at shared coordinates of shape [points,2]."""
         b, z = self.branch(encode(theta)), self.trunk(features(xt))
         return (b@z.T/math.sqrt(self.rank)+self.bias)*envelope(xt)[None, :]
 
     def paired(self, theta, xt):
-        """One independent coordinate per parameter row for correct autodiff."""
+        """Evaluate one coordinate per parameter row for PDE autodiff."""
         return ((self.branch(encode(theta))*self.trunk(features(xt))).sum(-1)/math.sqrt(self.rank)
                 +self.bias)*envelope(xt)
 

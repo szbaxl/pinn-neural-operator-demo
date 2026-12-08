@@ -1,4 +1,4 @@
-"""Sensor-planning and inverse-validation figures from measured artifacts."""
+"""Plot measurement layouts and inverse-fit errors."""
 import json
 from pathlib import Path
 import matplotlib

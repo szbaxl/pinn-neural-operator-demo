@@ -1,74 +1,56 @@
-# Conditional generative inference of physical parameters
+# Conditional posterior estimation
 
-The project now includes a trained **conditional RealNVP normalizing flow**. Given sparse measurements and known experimental conditions, it transforms fresh Gaussian noise into samples of the physical-parameter posterior. It is an actual learned conditional density model, separate from the earlier quadrature and numerical-anchor correction.
+A conditional RealNVP estimates `q(D,k | measurements, source, noise)` from numerical simulations. Sampling reverses the learned invertible map from a standard Gaussian to bounded physical parameters.
 
-```text
-20 noisy measurements + known source coefficients + known noise scale
-                          ↓
-                 conditional encoder
-                          ↓
-Gaussian latent noise → invertible conditional flow → bounded samples of (D,k)
-```
+## Inputs
 
-## Input contract
+The condition has 24 entries: 20 observed values, `(a0,a1,a2)` and `log(sigma)`. Measurements are ordered by time, with positions `[0.2,0.4,0.6,0.8]` at times `[0.15,0.3,0.5,0.75,1.0]`. The CLI checks this layout against the checkpoint.
 
-The model conditions on 24 numbers: 20 measured field values, three known source coefficients `(a0,a1,a2)`, and `log(sigma)`. The sensor geometry is fixed: spatial coordinates `[0.2,0.4,0.6,0.8]` at times `[0.15,0.3,0.5,0.75,1.0]`, in time-major order. Its coordinates are saved in the checkpoint and checked by the sampling CLI. This first model does not accept arbitrary sensor positions, missing measurements or variable observation counts.
+Source bounds match the PDE model. Noise is independent Gaussian with known standard deviation in `[0.01,0.03]`. Only `D,k` are inferred. A different layout, missing values or unknown noise requires changes to the model and training data.
 
-Known source bounds match the original PDE study. Known independent Gaussian noise standard deviation lies in `[0.01,0.03]`; noise scale is an input, not inferred. Only `D,k` are generated. Source coefficients are known conditions, not hidden targets.
+## Network and loss
 
-## Conditional density architecture
+The condition encoder has two width-96 SiLU layers. Six alternating affine coupling layers each use two width-96 hidden layers. Couplings start at the identity; a tanh bounds their log scales. The model has 125,196 parameters.
 
-The condition encoder has two width-96 SiLU layers. Six alternating affine coupling layers transform the two-dimensional parameter representation, each using a width-96 two-hidden-layer conditioner. Log scales are bounded by a tanh transform for stable optimization. Coupling networks are identity-initialized, and both forward/inverse transformations have analytic log determinants.
+A logit maps bounded physical parameters to real coordinates. The flow maps these to a standard Gaussian, with analytic log determinants for both transformations. Training minimizes negative log density in physical parameter coordinates. Sampling reverses both maps; a `1e-7` unit-interval clamp avoids rounded samples at the bounds.
 
-Physical parameters are mapped from their bounded intervals into unconstrained logit coordinates. The learned flow maps those coordinates to a standard Gaussian. Training maximizes the exact model density in **physical parameter coordinates**, including both coupling and bounded-transform Jacobians. Sampling reverses the transforms. A tiny `1e-7` unit-interval clamp prevents floating-point samples from landing exactly on parameter bounds; this is a numerical approximation at the support boundary.
+## Training
 
-The model contains 125,196 trainable parameters. It can represent correlated conditional distributions; this experiment does not establish recovery of multimodal posteriors. An exact density for the learned model is not the exact physical posterior.
+The dataset contains 6,000 training, 600 validation and 128 evaluation cases from separate seeded Latin-hypercube designs. Each case contains parameters, the source and 20 numerical observations on a 65-node spatial grid. Noise scales are log-uniform on the range above, with fresh Gaussian noise added at each training step.
 
-## Simulation-based training
+Training pairs use the generating `D,k` as targets. They contain no posterior-grid labels, correction anchors or DeepONet predictions. Normalization is fitted on training conditions. Validation uses fixed noisy observations and selects the checkpoint.
 
-Training uses **6,000 independently generated numerical PDE parameter/source cases**, 600 validation cases and 128 separate prior-predictive evaluation cases. Each case has fresh parameters drawn by independent seeded Latin-hypercube designs over the declared bounded prior. Numerical observations use 65 spatial nodes and exact requested observation times. Noise scales are sampled log-uniformly; fresh Gaussian observation noise is added during each training step.
-
-The target pair is the generating `(D,k)`. No posterior-grid samples, main-case posterior densities, numerical correction anchors or DeepONet outputs enter training. This is prior-predictive neural posterior estimation: learn `q_phi(D,k | y,known_conditions)` by minimizing negative conditional log likelihood on simulator-generated pairs. It is conditioned on physical simulations, but its objective does not include a new PDE-residual penalty.
-
-Feature standardization is fitted on training conditions only. Validation uses a fixed independent noisy set and chooses the checkpoint. Optimization runs 8,000 steps with batch size 256, Adam, cosine-decayed learning rate from `5e-4` to `5e-5`, gradient clipping, and seed 20261202. The best validation checkpoint in the measured run is step 7,300. The 128-case coverage set never selects or calibrates the model weights.
+Optimization uses 8,000 steps, batch size 256, Adam, gradient clipping and cosine decay from `5e-4` to `5e-5`, with seed 20261202. The saved checkpoint is from step 7,300. This objective learns a conditional density from simulator pairs; it has no additional PDE-residual term.
 
 ## Evaluation
 
-- **Main-case density comparison:** evaluate the flow density on the existing 41×41 physical parameter grid, including trapezoidal weights, and compare with the independently computed numerical posterior. Also report the grid's integral of the continuous flow density to detect gross quadrature under-resolution.
-- **Generative samples:** draw 10,000 samples from fresh Gaussian noise, calculate sample means/intervals, and plot the joint/marginal distributions.
-- **Prior-predictive diagnostics:** on 128 unseen parameter/source/noise cases, draw 1,024 samples each and measure 50/80/90/95% marginal interval coverage and truth ranks. These small-sample diagnostics are not a coverage guarantee or a comprehensive simulation-based calibration study.
-- **Physical replay:** independently evaluate 64 generated main-case parameter draws with a 129-node PDE solver. The plot shows latent response intervals; it does not add observation noise to produce noisy predictive intervals.
+- Flow density is compared with the 41×41 numerical reference posterior. The grid integral is also recorded to check resolution.
+- The original inverse case uses 10,000 generated samples for means, intervals and distribution plots.
+- The 128 held-out cases use 1,024 draws each for marginal interval coverage and truth-rank histograms. This set is used only for evaluation.
+- Sixty-four main-case draws are replayed on the 129-node solver. The plotted band describes latent response variation, excluding new measurement noise.
 
-The main case is a synthetic inverse problem already present in the repository. Matching it does not demonstrate generalization to real experimental data or arbitrary observation layouts. Generating a new posterior needs no solver calls after offline training, but creating the training corpus required 6,728 numerical simulations. The original reference grid and 64 predictive replays add evaluation costs. No end-to-end computation saving is claimed for the one-case benchmark.
+The reference case checks one source and observation layout. The coverage study is small and uses the same simulator and noise family as training. Multimodal posterior recovery and real-data calibration have not been tested.
 
-## Run the trained generator
+## Commands
+
+Sample with the included weights:
 
 ```bash
-python -m opentwin.sample_posterior \
-  --checkpoint artifacts/conditional_flow.pt \
-  --observations results/posterior.npz \
-  --source 2.1 0.15 -0.12 --sigma 0.01 \
-  --samples 10000 --output outputs/generated_posterior.npz
+python -m opentwin.sample_posterior --checkpoint artifacts/conditional_flow.pt --observations results/posterior.npz --source 2.1 0.15 -0.12 --sigma 0.01 --samples 10000 --output outputs/generated_posterior.npz
 ```
 
-On PowerShell, put the command on one line rather than using Bash continuation backslashes. The observation file must contain `coordinates[20,2]` and `measurements[20]` in the fixed layout. Output includes generated `samples[count,2]` and the known conditions. Input checks reject a different geometry, nonfinite observations and known conditions outside the trained domain.
+Input is a NumPy archive with `coordinates[20,2]` and `measurements[20]`. Output contains `samples[count,2]` and the supplied conditions.
 
-To reproduce training and evaluation:
+Train and evaluate:
 
 ```bash
 python -m opentwin.train_posterior --output outputs/conditional
 ```
 
-The initial run generates simulations. Later runs reuse the same cached arrays only when size/seed settings match; otherwise choose a new output directory. The simulation archive is included under `results/conditional/` for provenance and independent analysis, along with measured metrics, sample/rank arrays and training history. The trained weights are under `artifacts/`.
+A matching simulation cache is reused on later runs. Change the output directory when changing dataset sizes or seed. Data, samples, metrics and histories are under `results/conditional/`; weights are under `artifacts/`. See [results](../results/conditional-generation.md).
 
-## What remains
+Training required 6,728 simulation cases including validation/evaluation data. New conditions can be sampled without further solver calls, but the numerical reference and predictive checks add evaluation work. Flexible sensor sets, correlated or unknown noise, more unknown parameters and conditional diffusion are possible extensions.
 
-This implements conditional normalizing-flow posterior generation. Conditional diffusion is still not implemented. Remaining research includes variable-geometry set encoders, unknown/correlated noise, out-of-domain diagnostics, repeated fixed-condition coverage studies, more physical unknowns and comparisons with additional density architectures. The model requires retraining if its prior/domain or observation contract changes substantially.
+## References
 
-## Primary method references
-
-- [Real NVP](https://arxiv.org/abs/1605.08803): invertible affine coupling and exact learned densities.
-- [Benchmarking simulation-based inference](https://proceedings.mlr.press/v130/lueckmann21a.html): context for neural posterior estimation and evaluation.
-- [Conditional diffusions for amortized neural posterior estimation](https://proceedings.mlr.press/v258/chen25d.html): a related alternative architecture; not implemented here.
-
-The flow is independently implemented in PyTorch. These references do not imply paper reproduction or equivalence to their benchmarks.
+[Real NVP](https://arxiv.org/abs/1605.08803) · [Simulation-based inference benchmark](https://proceedings.mlr.press/v130/lueckmann21a.html) · [Conditional diffusion alternative](https://proceedings.mlr.press/v258/chen25d.html)

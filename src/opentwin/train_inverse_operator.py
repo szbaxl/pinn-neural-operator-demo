@@ -1,4 +1,4 @@
-"""Train/evaluate non-Bayesian point inversion with a differentiable PDE decoder."""
+"""Train an observation encoder and a PDE-constrained field decoder."""
 import argparse
 import copy
 import hashlib
@@ -53,7 +53,7 @@ def warm_start(data, validation, checkpoint, steps, seed):
 
 def fit(initial, data, validation, steps, physics_weight, seed):
     torch.manual_seed(seed)
-    # Keep supervised minibatches identical across branches despite PDE sampling.
+    # A separate RNG keeps supervised batches matched between branches.
     collocation_rng = torch.Generator().manual_seed(seed+100)
     model = InverseOperator()
     model.load_state_dict(initial)
@@ -107,7 +107,7 @@ def evaluate(model, inputs, truth, seed=42):
     with torch.no_grad():
         prediction = model.parameters_from_observations(tensor).numpy()
     error = prediction-truth[:, :2]
-    # A separate collocation stream is shared across compared models.
+    # Use the same evaluation points for both models.
     idx = np.arange(512) % len(inputs)
     xt = torch.rand(512, 2, generator=torch.Generator().manual_seed(seed), requires_grad=True)
     value, theta = model.paired(tensor[idx], xt)
@@ -128,7 +128,7 @@ def run(args):
     torch.set_num_threads(2)
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
-    # Reuse physical simulations only. No posterior samples/densities are loaded.
+    # Load cached PDE parameter/observation pairs.
     saved = np.load(args.simulations, allow_pickle=False)
     data = {split: {name: saved[f"{split}_{name}"] for name in ("theta", "clean", "sigma")}
             for split in ("train", "validation", "calibration")}
@@ -142,10 +142,10 @@ def run(args):
     for label, weight in (("data_only", 0.), ("physics_informed", args.physics_weight)):
         models[label], histories[label], seconds[label] = fit(copy.deepcopy(initial.state_dict()), data["train"],
                                                               val, args.steps, weight, args.seed+1)
-    test = data["calibration"]  # previously held-out simulation cases, never train/validation.
+    test = data["calibration"]  # Held-out simulation cases.
     noisy = test["clean"]+rng.normal(size=test["clean"].shape)*test["sigma"][:, None]
     test_x = make_inputs(noisy, test["theta"][:, 2:], test["sigma"])
-    # New lower-D shift generated separately, never used for model selection.
+    # Evaluate lower-D cases separately from model selection.
     ood_theta = sample_parameters(32, args.seed+2, stress=True).astype(np.float32)
     ood_clean = np.stack([observe(p, observation_layout()) for p in ood_theta]).astype(np.float32)
     ood_x = make_inputs(ood_clean+rng.normal(0, .02, ood_clean.shape), ood_theta[:, 2:], .02)

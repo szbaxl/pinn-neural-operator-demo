@@ -1,8 +1,8 @@
-# Model and inference details
+# Model and methods
 
-## Reference physics
+## Reference equation
 
-All variables are dimensionless. The state satisfies
+All variables are dimensionless:
 
 ```math
 u_t-Du_{xx}+ku^3-s(x)h(t)=0,\quad
@@ -10,44 +10,40 @@ s(x)=\sin(\pi x)[a_0+a_1\cos(\pi x)+a_2\cos(2\pi x)],\quad
 h(t)=1+0.5\sin(2\pi t).
 ```
 
-Initial and homogeneous Dirichlet boundary conditions are zero. Bounds are `D ∈ [0.03,0.18]`, `k ∈ [0.3,2.5]`, `a0 ∈ [1,3]`, and `a1,a2 ∈ [-0.35,0.35]`. These make the sampled source nonnegative. OOD cases use `D ∈ [0.012,0.027]` and the same remaining parameter ranges.
+Initial and Dirichlet boundary values are zero. Parameter ranges are `D ∈ [0.03,0.18]`, `k ∈ [0.3,2.5]`, `a0 ∈ [1,3]`, and `a1,a2 ∈ [-0.35,0.35]`. The sampled source is nonnegative. The lower-diffusivity test uses `D ∈ [0.012,0.027]`.
 
-The method of lines uses a centered second-order Laplacian on interior points. SciPy's implicit BDF integrator receives the analytic sparse Jacobian `D L − diag(3 k u²)`, relative tolerance `1e-7` and absolute tolerance `1e-9`. The reference model is nonlinear; its `k=0` limit has a closed-form sinusoidal solution used for convergence tests. Test observations are generated on 129 spatial nodes, whereas posterior likelihood evaluation uses 65 nodes; the discrepancy is therefore checked rather than assumed absent.
+Spatial derivatives use a centered second-order Laplacian. SciPy BDF integrates the interior nodes with sparse Jacobian `D L − diag(3 k u²)`, `rtol=1e-7`, and `atol=1e-9`. The `k=0` sinusoidal solution provides an analytic test. Observations are generated on 129 nodes; posterior likelihoods use 65 nodes, with a separate refinement check.
 
-## Operator architecture
+## Forward DeepONet
 
-The branch sees the source at 17 fixed sensors, scaled by 2, concatenated with two linearly scaled physical parameters. The source coefficients themselves are not given as branch inputs. Both branch and trunk are two-hidden-layer width-64 tanh MLPs with rank 32 outputs. The trunk features are `(2x−1, 2t−1, sin πx, cos πx, sin 2πt, cos 2πt)`.
+The branch input contains 17 source samples divided by 2 and two linearly scaled physical parameters. Branch and trunk are width-64 tanh MLPs with two hidden layers and rank-32 outputs. Trunk features are `(2x−1, 2t−1, sin πx, cos πx, sin 2πt, cos 2πt)`.
 
-Their scaled inner product plus learned bias is multiplied by `4x(1−x)t`. This enforces boundary/initial conditions exactly, but not PDE feasibility or positivity. The branch uses a restricted three-coefficient source family; it is not evidence for generalization across arbitrary input functions.
+The scaled branch/trunk inner product plus a bias is multiplied by `4x(1−x)t`, enforcing the boundary and initial conditions. Field positivity is not enforced, and the PDE enters as a soft loss. Source variation is restricted to the three-coefficient family above.
 
-Data-only loss is mean squared field error. Physics-informed loss adds `0.02 * mean(PDE_residual²)`. PDE derivatives are obtained by automatic differentiation on independent paired `(parameter,coordinate)` rows; derivatives of sums across a shared operator batch would otherwise mix case gradients. Each step samples 16 supervised cases with 192 field coordinates; physics training adds 128 random continuous collocation pairs.
+The data loss is field MSE. The physics branch adds `0.02 * mean(PDE_residual²)`, evaluated by coordinate autodiff. Each step samples 16 cases and 192 supervised coordinates; the physics branch adds 128 continuous collocation pairs. Residual derivatives use one coordinate per parameter row to keep case gradients separate.
 
-The initial data fit is shared. Both continuation branches receive identical starting weights, learning-rate schedules and continuation step counts. They do not consume identical minibatch random streams after physics sampling, and the physics branch performs additional work. Validation selects checkpoints from each branch independently using the same validation set. No test/OOD labels are used for checkpoint selection.
+Both continuations start from the same data fit and use the same schedule and step count. Their minibatch streams differ once physics sampling consumes random draws. The extra derivatives also increase compute. Validation MSE selects each checkpoint; test and OOD cases are reserved for evaluation.
 
 ## Inverse PINN
 
-For a fixed known source, a width-64 coordinate MLP predicts the field with the same exact constraint envelope. Two independent trainable logits map into bounded `D,k`. The loss is `100 * mean(observation_error²) + mean(PDE_residual²)`, using 256 new collocation points per optimizer step. Network learning rate is 0.002 and parameter-logit rate is 0.005. Initial parameters are the prior midpoint `(0.105,1.4)`. The PINN is independent of the operator and does not receive generating parameters or full-field labels.
+A width-64 coordinate MLP reconstructs the field using the same constraint envelope. Two trainable logits map into the physical parameter ranges. Initial values are `(0.105,1.4)`. The loss is `100 * observation_MSE + PDE_residual_MSE`, using 256 fresh collocation points per step. Network and parameter-logit learning rates are 0.002 and 0.005. Fitting uses the known source and observed values, without physical-parameter or full-field labels.
 
-This is a point estimator, not a Bayesian PINN. The data weight is a fixed regularization choice, not a fully normalized likelihood. Sparse noisy measurements and optimization error can bias its estimate; report actual parameter errors instead of assuming recovery.
+This gives a regularized point estimate. The observation weight is fixed and can affect the recovered parameters. The trained inverse encoder is described separately in [deterministic-inverse.md](deterministic-inverse.md).
 
-## Bayesian inference
+## Grid posterior and discrepancy correction
 
-There are 20 observations at four spatial positions and five times. Measurements are generated by the finer solver plus independent Gaussian noise with known standard deviation 0.01. The source is known, and only `D,k` are inferred under independent bounded uniform priors.
+Twenty observations at four positions and five times have independent Gaussian noise with known standard deviation 0.01. The source is known; `D,k` have bounded uniform priors. Log likelihood is `−0.5 * sum((predicted−measured)² / sigma²)`.
 
-For each parameter pair, log likelihood is `−0.5 * sum((predicted−measured)² / sigma²)`. A regular 41×41 grid with trapezoidal endpoint weights approximates posterior integrals. Log-sum-exp normalization prevents likelihood underflow. Marginal means, discretized equal-tail 95% intervals, a grid MAP, and a 21×21 nested-rule sensitivity check are saved. This is low-dimensional deterministic quadrature, not amortized posterior estimation or MCMC.
+A 41×41 grid uses trapezoidal endpoint weights and log-sum-exp normalization. Outputs include marginal means, discrete equal-tail 95% intervals, a grid MAP and a nested 21×21 rule check. Four likelihoods are compared: numerical, raw DeepONet, DeepONet with variance inflation, and anchor-corrected DeepONet.
 
-Three posteriors are compared: direct numerical likelihood, raw operator likelihood, and operator likelihood with `sigma_eff = sqrt(sigma² + validation_RMSE²)`. Validation RMSE is estimated at the observation coordinates on independent validation cases. The added error scale is a pragmatic *diagonal, zero-mean discrepancy approximation*. It does not model correlated bias, parameter-dependent error or guarantee calibrated coverage. Total variation distances against the numerical reference make distortion visible.
+Variance inflation uses `sigma_eff = sqrt(sigma² + validation_RMSE²)`, with RMSE measured at the observation coordinates on validation cases. This scalar correction assumes zero-mean, uncorrelated discrepancy and misses systematic or parameter-dependent bias.
 
-A fourth posterior uses **multi-fidelity observation correction**. A fixed 9×9 parameter grid selects 81 numerical anchor evaluations, independently of the noisy values and posterior. A thin-plate radial-basis interpolator learns the vector-valued numerical-minus-surrogate observation discrepancy on normalized parameter coordinates. Corrected predictions enter the original noise likelihood. All non-anchor reference values remain evaluation-only; a test perturbs those values and verifies that the fitted correction is unchanged.
+The anchor method fits numerical-minus-surrogate observations on a fixed 9×9 parameter grid using a thin-plate RBF interpolator. The other reference rows are held out from that fit. Anchors depend on the known source, observation positions and parameter range. Changing those conditions requires new numerical evaluations.
 
-This correction is specific to the known source, observation locations and physical parameter range. It requires fresh anchors when those change, adds numerical-solver work, and is still approximate between anchors. The full benchmark computes all 1,681 reference likelihoods for validation; therefore it does not claim that the benchmark itself used only 81 solver calls. The 81-anchor budget describes the correction fit, while the complete posterior is an independent accuracy check. Inflation alone and anchor correction address different error assumptions and are reported separately.
+The full reference posterior costs 1,681 solves in this benchmark. Of those, 81 rows fit the correction and the remainder check it. The [conditional flow](conditional-generation.md) is a separate learned posterior estimator.
 
-## Inverse design
+## Source design and evaluation
 
-Known `D,k` are fixed while L-BFGS-B optimizes three bounded source coefficients using autograd sensitivities through the learned operator. The objective is mean squared error at the target sensors. Target responses come from an independently specified source and a 129-node numerical solver. The optimized source is replayed with that same finer solver. Report initial numerical RMSE, surrogate-predicted RMSE, independently replayed RMSE and optimizer status. Optimization success is not a certificate of a global optimum.
+With `D,k` fixed, bounded L-BFGS-B optimizes the three source coefficients using autograd through DeepONet. Targets come from the 129-node solver. The optimized source is checked with that solver, recording initial, neural and numerical response RMSE plus optimizer status. L-BFGS-B provides a local solution.
 
-## Metrics and timing
-
-The separately implemented conditional normalizing-flow estimator is described in [conditional-generation.md](conditional-generation.md). It learns a direct posterior density from independent simulator pairs, while the quadrature and anchor methods above remain explicit numerical/surrogate likelihood methods.
-
-Relative field L2 error is computed per case and then averaged. Absolute RMSE pools all test field values. PDE residual RMS uses fresh continuous query points. Single-case latency compares a warmed operator producing the same 65×41 output grid against the numerical solver, without batching; it excludes loading, training, posterior inference and design. No complete digital-twin acceleration claim follows from a forward-only ratio.
+Relative field L2 is calculated per case and then averaged; absolute RMSE pools field values. PDE residual RMS uses new continuous points. Warm forward timing compares a single 65×41 output field with the solver; it excludes loading, training, posterior inference and design.

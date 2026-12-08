@@ -1,4 +1,4 @@
-"""Auditable two-parameter Bayesian quadrature and differentiable source design."""
+"""Grid posterior calculation and source optimization."""
 import numpy as np
 import torch
 from scipy.optimize import minimize
@@ -44,10 +44,9 @@ def operator_observations(model, theta, coordinates):
 
 
 def correct_surrogate(surrogate, numerical, d, k):
-    """Observation-specific multi-fidelity correction with preselected anchors.
+    """Fit observation discrepancy on fixed numerical anchors.
 
-    Only the selected numerical rows are used to fit the discrepancy map.
-    All other numerical values remain evaluation-only.
+    Other reference rows are held out for evaluation.
     """
     size = len(d)
     indices = np.unique(np.linspace(0, size-1, min(9, size)).astype(int))
@@ -81,7 +80,7 @@ def infer(model, coefficients, coordinates, measurements, sigma=.01, size=41, di
     reference_mass, reference_summary = posterior(numerical, measurements, sigma, d, k)
     corrected_values, correction_info = correct_surrogate(surrogate, numerical, d, k)
     corrected_mass, corrected_summary = posterior(corrected_values, measurements, sigma, d, k)
-    # A nested coarse rule is a practical quadrature sensitivity check.
+    # Compare with the nested coarse quadrature rule.
     _, coarse = posterior(numerical.reshape(size, size, -1)[::2, ::2].reshape(-1, len(measurements)),
                           measurements, sigma, d[::2], k[::2])
     report = {"noise_std": sigma, "validation_discrepancy_rms": discrepancy,
@@ -100,7 +99,7 @@ def infer(model, coefficients, coordinates, measurements, sigma=.01, size=41, di
 
 
 def design(model, physical, coordinates, target, initial=(1.5, 0., 0.)):
-    """Bounded source design using exact autograd sensitivities through DeepONet."""
+    """Optimize bounded source coefficients through DeepONet."""
     coords = torch.tensor(coordinates, dtype=torch.float32)
     target_t = torch.tensor(target, dtype=torch.float32)
     physical_t = torch.tensor(physical, dtype=torch.float32)

@@ -10,7 +10,7 @@ SENSORS = np.linspace(0, 1, 17)
 
 
 def observation_layout():
-    """Shared 20-sensor time-major geometry for inverse tasks."""
+    """Twenty observation coordinates in time-major order."""
     x, t = np.meshgrid([.2, .4, .6, .8], [.15, .3, .5, .75, 1.])
     return np.c_[x.ravel(), t.ravel()]
 
@@ -53,7 +53,7 @@ def solve(theta, nx=65, times=None, rtol=1e-7, atol=1e-9):
 
 
 def observe(theta, coordinates, nx=65):
-    """coordinates columns: x,t. Spatial interpolation only; exact requested times."""
+    """Interpolate in space at (x,t) coordinates; solve at the requested times."""
     coordinates = np.asarray(coordinates)
     times = np.unique(np.r_[0., coordinates[:, 1]])
     if len(times) < 2:
@@ -66,9 +66,9 @@ def sample_parameters(n, seed=42, stress=False):
     if n < 1:
         raise ValueError("Sample count must be positive")
     rng = np.random.default_rng(seed)
-    # Latin hypercube stratifies each marginal without reusing test episodes.
+    # Stratify each parameter using a Latin-hypercube design.
     unit = np.column_stack([(rng.permutation(n)+rng.random(n))/n for _ in range(5)])
     theta = BOUNDS[:, 0]+unit*(BOUNDS[:, 1]-BOUNDS[:, 0])
     if stress:
-        theta[:, 0] = rng.uniform(.012, .027, n)  # strictly outside training D range
+        theta[:, 0] = rng.uniform(.012, .027, n)  # Lower-diffusivity test range.
     return theta

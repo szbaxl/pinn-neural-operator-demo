@@ -1,14 +1,12 @@
-# Measured benchmark
+# Forward, inverse and source-design results
 
-The subsequent trained conditional generative model has its own [measured report](conditional-generation.md), with direct posterior sampling, held-out coverage diagnostics and an independent numerical comparison. The operator/PINN study below is retained unchanged as the original experiment.
+Configuration, package versions, timings and the data hash are in [metrics.json](metrics.json). The separate conditional-flow experiment is reported in [conditional-generation.md](conditional-generation.md).
 
-This report describes a completed local CPU run, not illustrative output. Exact configuration, package versions, seed, training timings and data hash are in [metrics.json](metrics.json). Numeric fields, posterior masses, design responses and optimizer histories are included alongside this report.
+The forward study uses 96 training, 12 validation, 24 test and 24 lower-diffusivity cases, with seed 42. Data is synthetic and dimensionless. The 14,209-parameter operator is trained on a 33×21 grid and evaluated on a 65×41 grid. Both continuations run for 2,000 steps from a shared 1,500-step initialization.
 
-96 training cases; 12 validation, 24 test and 24 OOD cases. All data is synthetic and dimensionless. Seed 42. The learned operator contains **14,209 parameters**. Training labels use a 33×21 grid; evaluation uses a 65×41 grid. Both operator continuations receive 2,000 optimizer steps from the same 1,500-step initialization.
+![Forward, inverse and design results](../figures/overview.png)
 
-![Full experiment overview](../figures/overview.png)
-
-## Forward operator: useful improvement, limited extrapolation
+## Forward operator
 
 | Metric | Data only | Physics informed |
 |---|---:|---:|
@@ -19,24 +17,22 @@ This report describes a completed local CPU run, not illustrative output. Exact 
 | OOD mean relative field L2 error | **4.559%** | 4.617% |
 | OOD PDE residual RMS | 0.1770 | **0.1697** |
 
-The physics penalty reduces in-distribution PDE residual by about 28.5%, with a modest field-error improvement. It does **not** improve mean relative field error on the unseen lower-diffusivity range. Lower residual alone is therefore insufficient evidence for better extrapolation.
+The physics penalty lowers test PDE residual RMS by 28.5%, with a small field-error improvement. On the lower-diffusivity test, mean field error is slightly higher despite the lower residual.
 
-The 65-versus-129-node reference refinement discrepancy on one held-out case is `6.65e-5` relative L2. This is much smaller than neural field error, but it checks only one case and does not certify the full parameter domain.
+A 65-versus-129-node refinement check gives a relative L2 difference of `6.65e-5` on one held-out case. Warm single-case evaluation on the same 65×41 output grid takes about 0.91 ms for the operator and 11.22 ms for the solver. These timings exclude loading, training, numerical anchors, posterior calculations and design.
 
-Measured warmed single-case forward time is about 0.91 ms for the operator and 11.22 ms for the numerical solver on the same 65×41 output grid. Loading, training, numerical anchor solves, posterior evaluation and inverse design are excluded. These timings do not establish a complete workflow speedup.
+## Inverse PINN
 
-## Sparse inverse PINN
-
-The PINN uses 20 noisy values at four positions and five times, a known source and no full-field training labels. Parameters are initialized at the prior midpoint. Independent Gaussian observation noise has standard deviation 0.01.
+The PINN fits 20 noisy measurements at four positions and five times, using a known source. Parameters start at the physical midpoint. Observation noise is independent Gaussian with standard deviation 0.01.
 
 | Unknown | Generating value | PINN estimate | Relative error |
 |---|---:|---:|---:|
 | Diffusivity D | 0.070000 | 0.069922 | **0.111%** |
 | Cubic reaction k | 1.800000 | 1.808692 | **0.483%** |
 
-This is one successful synthetic inverse problem. It is not an uncertainty interval or evidence of recovery across arbitrary source/measurement configurations. The separate numerical posterior has a different mean because it integrates parameter uncertainty conditioned on the particular noise realization; the PINN objective is a regularized point estimate.
+These estimates come from one synthetic case. The PINN produces a regularized point estimate; the numerical posterior below instead averages over uncertainty conditioned on the measurements.
 
-## Bayesian inverse: forward accuracy is not enough
+## Grid posterior
 
 | Likelihood model | Posterior mean D | Posterior mean k | Total variation from numerical posterior |
 |---|---:|---:|---:|
@@ -45,17 +41,15 @@ This is one successful synthetic inverse problem. It is not an uncertainty inter
 | Validation-error inflation | 0.083139 | 1.659762 | 0.7417 |
 | Operator + 81 numerical anchors | **0.075654** | **1.725067** | **0.00158** |
 
-The raw operator posterior is substantially distorted even with a 2.46% average forward-field error. A scalar variance inflation does little to repair correlated, parameter-dependent bias.
+The raw operator gives a large posterior discrepancy despite its 2.46% average forward-field error. Scalar variance inflation reduces total variation only from 0.7907 to 0.7417.
 
-The anchor correction fits a vector observation discrepancy on **81 preselected parameter points**, using no other reference outputs for fitting. Its non-anchor observation-prediction RMSE is `6.95e-4`, below the 0.01 observation noise. The close posterior match demonstrates that a small numerical calibration layer helps on this smooth two-parameter example. This is not evidence that an uncorrected neural likelihood is trustworthy.
+Fitting the observation discrepancy at 81 fixed parameter points reduces total variation to 0.00158. Non-anchor observation RMSE is `6.95e-4`, compared with observation noise of 0.01. The correction is specific to this source and measurement layout; repeated-experiment accuracy and higher-dimensional cases remain untested.
 
-The full 41×41 numerical posterior requires 1,681 solves for this benchmark. Those solves are retained for validation; we do not present that total computation as an 81-solve end-to-end run. The anchor correction would require 81 physical-model evaluations for this fixed known source and observation layout. Its accuracy has not been tested over repeated experiments or high-dimensional parameter spaces.
+The full 41×41 reference uses 1,681 numerical solves, including the 81 anchors. Other rows are held out from fitting the correction. Comparing the nested 21×21 and 41×41 rules shifts posterior means by about `0.00019` in D and `−0.00592` in k, indicating the remaining quadrature sensitivity.
 
-The nested 21×21-versus-41×41 numerical-posterior mean shifts are about `0.00019` in D and `−0.00592` in k. The 41×41 reference is a numerical quadrature approximation, not an exact posterior certificate.
+## Source design
 
-## Inverse source design
-
-The target is generated independently on a 129-node grid. Three bounded source coefficients are optimized using the learned operator and autograd, then replayed with that finer solver.
+Three bounded source coefficients are optimized through the learned operator. The target and the final response check use the 129-node solver.
 
 | Response error at target sensors | RMSE |
 |---|---:|
@@ -63,8 +57,6 @@ The target is generated independently on a 129-node grid. Three bounded source c
 | Optimized source, surrogate prediction | 0.01016 |
 | Optimized source, independent numerical replay | **0.00849** |
 
-The independently verified RMSE decreases by about **95.3%** relative to the initial source. The designed coefficients `[2.1236, 0.2840, −0.1972]` differ from the generating coefficients `[2.2, 0.25, −0.1]`: this experiment targets response matching, not unique recovery of source coefficients. L-BFGS-B reports convergence; global optimality is not established.
+Numerical response RMSE falls by 95.3% from the initial source. The optimized coefficients `[2.1236, 0.2840, −0.1972]` differ from the target's generating coefficients `[2.2, 0.25, −0.1]`. The objective matches the response at selected points, so coefficient recovery can remain ambiguous. L-BFGS-B converges to a local solution.
 
-## Practical interpretation
-
-The project demonstrates an end-to-end method chain with explicit numerical checks. Its strongest result is not a single neural metric: the same workflow exposes an unreliable raw posterior, tests a corrective numerical layer and independently verifies the final design. Real-device calibration, arbitrary-function operator generalization, repeated-experiment uncertainty coverage and paper-level multi-seed studies remain future work.
+All results use synthetic data and one training seed. Tests with real measurements, broader source families and repeated inverse cases are still needed.
