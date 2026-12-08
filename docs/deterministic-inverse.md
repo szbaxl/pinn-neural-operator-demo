@@ -1,6 +1,6 @@
 # Deterministic inverse methods
 
-Both methods estimate `(D,k)` and reconstruct the field from measured values and a known source.
+The fixed-layout inverse operator and per-case PINN estimate `(D,k)` and reconstruct the field from measured values and a known source. The separate [sensor-set encoder](variable-sensors.md) adds variable-layout amortized inversion.
 
 | Method | New measurement set | Training labels |
 |---|---|---|

@@ -2,6 +2,10 @@
 
 ## 2026-12-08
 
+- Added an unordered observation-set encoder, masked variable-length batching and a `set-operator` inference route.
+- Added a three-seed PDE-loss comparison with independent physical cases, random/count/late-time layout tests and matched numerical/PINN baselines.
+- Added permutation, padding, physics-gradient and data-cache checks. Methods and measured results are linked from the README.
+
 - Shortened README and method descriptions; removed repeated feature announcements and commentary.
 - Revised docstrings and comments to focus on inputs, numerical choices and data splits.
 

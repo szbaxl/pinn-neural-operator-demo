@@ -62,6 +62,16 @@ python -m opentwin.solve_inverse --method pinn --observations results/observatio
 
 The operator loads `artifacts/inverse_operator.pt`. The PINN fits a new case. `results/observations.npz` contains coordinates and measurements; `--verify` adds numerical replay. See [deterministic methods](deterministic-inverse.md) for input ranges and loss functions.
 
+## Variable-layout inverse study
+
+```bash
+python -m opentwin.train_sensor_inverse --output outputs/variable_sensors
+python -m opentwin.sensor_inverse_report --results outputs/variable_sensors
+python -m opentwin.solve_inverse --method set-operator --observations results/variable_sensors/example_observations.npz --source 2.1 0.15 -0.12 --sigma 0.01 --verify --output outputs/set_inverse.npz
+```
+
+The full run trains three seeds and both continuation branches, then evaluates matched numerical/PINN baselines. The cache rejects configuration changes; use a new output directory when changing case counts or data seed. [Methods](variable-sensors.md) include the short workflow command and the input contract. [Results](../results/variable-sensors.md) contain the measured comparison. Report generation also computes local numerical sensitivity and interpolation checks.
+
 ## Conditional flow
 
 ```bash

@@ -7,6 +7,7 @@
     "artifacts/sensor_design/neural_design_pinn.pt": "cc77ffe2b9a523f3c83267929605c308c52ea4274c6b9bb3a019e1d465322cfc",
     "artifacts/sensor_design/numerical_design_pinn.pt": "2f1e3f4f5d1e09d2a98203959687c02e46d9efd34f8318a1fc1efb8d8bedaea6",
     "artifacts/sensor_design/uniform_pinn.pt": "c0a87a9249d4ba6cb3345cd590822e5290e87042295c1aeb314f89a6b00b1a19",
+    "artifacts/sensor_inverse.pt": "7341f174fbcf5a6c3bcf94291b5a7be817750d104438df69c5e245c5b0745dd8",
     "results/conditional/calibration.npz": "cd9c41dffd8c7ea9664415434c9e73c31edb81a7b0f1dc9ff94932c33676c44a",
     "results/conditional/posterior_samples.npz": "5874175e9100e2d6e673e6fbb8e0c2eaf9c4bda80c98b3d1ed48d624a337830a",
     "results/conditional/simulations.npz": "d6f3d07ffc388ccaa9f324ddf719b1518e46ea61115d0635ef2b8ad141805e34",
@@ -19,6 +20,15 @@
     "results/sensor_design/numerical_design_observations.npz": "1919f8bc68e1fe3b836099e3164321723d914650a6da41990fdc67cf70a71940",
     "results/sensor_design/results.npz": "5df69e64c2e215600b1f5244f6d9889bc4af8e41bc6f4bfaf94e14bd49584e28",
     "results/sensor_design/uniform_observations.npz": "96a70a91eb9e8387e96c6c6ef8b4877ab52edf0eeb327c270a86d89545ddc2af",
-    "results/training_data.npz": "e872dfe76458ae0a6b971c681b0ad8f8b92bea7a469654ca0dffb69849a9b44f"
+    "results/training_data.npz": "e872dfe76458ae0a6b971c681b0ad8f8b92bea7a469654ca0dffb69849a9b44f",
+    "results/variable_sensors/data_only_seed17.pt": "b4a796ffd3d7696aef6975058adcd2ca6ea54d1a6d6d078831fc266412be89d7",
+    "results/variable_sensors/data_only_seed29.pt": "60537a1d4acc4ac0e7c21c1e5f025bd9e9a5e93a9410197eacf7d5bc10c984bd",
+    "results/variable_sensors/data_only_seed43.pt": "005d6f80c6a8077570b94c43d25125f5448c636d590a5d1627ec447a36c60067",
+    "results/variable_sensors/evaluation.npz": "d64a88cd2d5b1df4138abb2aff8cb6036be363acd75a14bc28b9df4f31807268",
+    "results/variable_sensors/example_estimate.npz": "484a3a8124add56c0f1bb3e0b6100bde5873bf1f7d98223cb412082bf6f9bdd9",
+    "results/variable_sensors/example_observations.npz": "96457c13615b834fe6725e8d53178988dcc6ab7c09b602e679fe85b418c8f19a",
+    "results/variable_sensors/physics_informed_seed17.pt": "0f35048664a2f8b233dc0a130d4a2f81f15174dcc0bca22da4a03e30da5fbf25",
+    "results/variable_sensors/physics_informed_seed29.pt": "5ba7143382499ddc6e20298d0af6fdd156f9b2105d5ef742202dbe517d4ce566",
+    "results/variable_sensors/physics_informed_seed43.pt": "306b59c80cc5fc5f1ac36614ddbd848e1213b7da47bc61bb2fbebf7ccbda241b"
   }
 }

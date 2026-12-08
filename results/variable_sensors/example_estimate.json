@@ -1,0 +1,25 @@
+{
+  "method": "set-operator",
+  "parameters": [
+    0.07996688038110733,
+    1.6968214511871338
+  ],
+  "source": [
+    2.1,
+    0.15,
+    -0.12
+  ],
+  "observation_rmse": 0.011175483640764348,
+  "elapsed_seconds_including_loading_or_fitting": 0.025621900014812127,
+  "bayesian_inference": false,
+  "pde_replay_performed": true,
+  "training_domain_checks": {
+    "measurement_count": true,
+    "coordinates": true,
+    "source": true,
+    "noise": true
+  },
+  "within_declared_training_domain": true,
+  "measurement_count": 12,
+  "numerical_replay_rmse": 0.011380571072565716
+}

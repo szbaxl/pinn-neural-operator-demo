@@ -6,6 +6,7 @@ import time
 import numpy as np
 import torch
 from .deterministic_inverse import make_inputs, load_inverse_operator
+from .sensor_inverse import make_sensor_batch, load_sensor_inverse, training_domain
 from .learning import fit_pinn
 from .physics import BOUNDS, observation_layout, observe
 
@@ -24,11 +25,11 @@ def read_measurements(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--method", choices=["operator", "pinn"], default="operator")
+    parser.add_argument("--method", choices=["operator", "set-operator", "pinn"], default="operator")
     parser.add_argument("--observations", required=True, help=".npz coordinates[points,2], measurements[points]")
     parser.add_argument("--source", nargs=3, type=float, required=True, metavar=("a0", "a1", "a2"))
     parser.add_argument("--sigma", type=float, default=.01)
-    parser.add_argument("--checkpoint", default="artifacts/inverse_operator.pt")
+    parser.add_argument("--checkpoint", help="Defaults to the bundled checkpoint for the selected operator")
     parser.add_argument("--steps", type=int, default=3000, help="Optimization steps for per-case PINN")
     parser.add_argument("--initial", nargs=2, type=float, default=None, metavar=("D", "k"))
     parser.add_argument("--seed", type=int, default=42)
@@ -52,12 +53,20 @@ def main():
             raise ValueError("Trained inverse operator requires its fixed 20-sensor geometry")
         if not .01 <= args.sigma <= .03 or np.any(np.asarray(args.source) < BOUNDS[2:, 0]) or np.any(np.asarray(args.source) > BOUNDS[2:, 1]):
             raise ValueError("Known source/noise conditions lie outside the operator training range")
-        model, _ = load_inverse_operator(args.checkpoint)
+        model, _ = load_inverse_operator(args.checkpoint or "artifacts/inverse_operator.pt")
         inputs = torch.tensor(make_inputs(measurements, args.source, args.sigma))
         with torch.no_grad():
             parameters = model.parameters_from_observations(inputs).numpy()[0]
             field = model(inputs, query).numpy().reshape(len(t), len(x))
             predicted = model(inputs, coords).numpy()[0]
+    elif args.method == "set-operator":
+        model, checkpoint = load_sensor_inverse(args.checkpoint or "artifacts/sensor_inverse.pt")
+        batch = make_sensor_batch(coordinates, measurements, args.source, args.sigma)
+        domain = training_domain(batch, checkpoint)
+        with torch.no_grad():
+            parameters = model.parameters_from_observations(batch).numpy()[0]
+            field = model(batch, query).numpy().reshape(len(t), len(x))
+            predicted = model(batch, coords).numpy()[0]
     else:
         model, history = fit_pinn(coordinates, measurements, args.source, args.steps, args.seed, initial=args.initial)
         with torch.no_grad():
@@ -68,6 +77,10 @@ def main():
               "observation_rmse": float(np.mean((predicted-measurements)**2)**.5),
               "elapsed_seconds_including_loading_or_fitting": time.perf_counter()-start,
               "bayesian_inference": False, "pde_replay_performed": args.verify}
+    if args.method == "set-operator":
+        report["training_domain_checks"] = domain
+        report["within_declared_training_domain"] = all(domain.values())
+        report["measurement_count"] = len(measurements)
     arrays = {"parameters": parameters, "x": x, "t": t, "field": field,
               "coordinates": coordinates, "measurements": measurements, "predicted_measurements": predicted}
     if args.verify:
