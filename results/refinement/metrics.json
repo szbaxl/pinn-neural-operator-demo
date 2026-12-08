@@ -1,0 +1,226 @@
+{
+  "configuration": {
+    "evaluation": "results/variable_sensors/evaluation.npz",
+    "checkpoint": "artifacts/sensor_inverse.pt",
+    "cases": 64,
+    "reference_cases": 8,
+    "nx": 65,
+    "iterations": 20,
+    "output": "outputs\\refinement_box"
+  },
+  "checkpoint_metadata": {
+    "seed": 29,
+    "validation_parameter_mse": 0.025076044723391533
+  },
+  "optimizer": "active-face damped Gauss-Newton on normalized parameters",
+  "optimizer_source_sha256": "80868b969f736127b89f96527322f70255560d4a26ed98f72456e572e4944f5f",
+  "sensitivity_source_sha256": "2437e83e0be57a0cd661f72444ace3c9d7b1c661bc6ddd52d63c5a03454dc251",
+  "checkpoint_sha256": "7341f174fbcf5a6c3bcf94291b5a7be817750d104438df69c5e245c5b0745dd8",
+  "evaluation_sha256": "d64a88cd2d5b1df4138abb2aff8cb6036be363acd75a14bc28b9df4f31807268",
+  "environment": {
+    "python": "3.12.7",
+    "numpy": "1.26.4",
+    "torch": "2.12.0+cpu"
+  },
+  "seconds": 134.95228950001183,
+  "results": {
+    "random_8_sigma010": {
+      "cases": 64,
+      "points": 8,
+      "sigma": 0.01,
+      "neural": {
+        "D_rmse": 0.017154555758108418,
+        "k_rmse": 0.4268500361536499,
+        "normalized_parameter_rmse": 0.15925432927077993,
+        "field_relative_l2": 0.022046028216774996,
+        "replay_rmse": 0.020020283485395873
+      },
+      "refined": {
+        "D_rmse": 0.010944096264778418,
+        "k_rmse": 0.3391024745962291,
+        "normalized_parameter_rmse": 0.1205852822556199,
+        "field_relative_l2": 0.009540650218155013,
+        "replay_rmse": 0.008484963591614785
+      },
+      "midpoint": {
+        "D_rmse": 0.010944094305347842,
+        "k_rmse": 0.3391024311382521,
+        "normalized_parameter_rmse": 0.120585265678764
+      },
+      "parameter_error_improved_cases": 45,
+      "objective_nonincreasing_cases": 64,
+      "warm_mean_evaluations": 6.140625,
+      "cold_mean_evaluations": 6.71875,
+      "warm_mean_seconds": 0.16601655781141744,
+      "cold_mean_seconds": 0.18062776093802313,
+      "rank_deficient_cases": 0,
+      "bound_active_cases": 11,
+      "max_reference_relative_cost_gap": 1.8969414727077155e-12,
+      "reference_cost_agreement_cases": 8,
+      "reference_cases": 8,
+      "status_counts": {
+        "cost_tolerance": 58,
+        "step_tolerance": 6
+      }
+    },
+    "random_8_sigma030": {
+      "cases": 64,
+      "points": 8,
+      "sigma": 0.03,
+      "neural": {
+        "D_rmse": 0.021431454048363198,
+        "k_rmse": 0.48757471465727503,
+        "normalized_parameter_rmse": 0.1864554040318946,
+        "field_relative_l2": 0.028826061826111533,
+        "replay_rmse": 0.031963376113285036
+      },
+      "refined": {
+        "D_rmse": 0.02225470411605964,
+        "k_rmse": 0.6227379351083798,
+        "normalized_parameter_rmse": 0.22598293445525203,
+        "field_relative_l2": 0.02421409914123894,
+        "replay_rmse": 0.025852466814638958
+      },
+      "midpoint": {
+        "D_rmse": 0.022254699918556192,
+        "k_rmse": 0.6227371675181167,
+        "normalized_parameter_rmse": 0.22598270675303925
+      },
+      "parameter_error_improved_cases": 32,
+      "objective_nonincreasing_cases": 64,
+      "warm_mean_evaluations": 6.859375,
+      "cold_mean_evaluations": 7.421875,
+      "warm_mean_seconds": 0.19042918437207845,
+      "cold_mean_seconds": 0.206858242186172,
+      "rank_deficient_cases": 0,
+      "bound_active_cases": 22,
+      "max_reference_relative_cost_gap": 2.1851976758336004e-12,
+      "reference_cost_agreement_cases": 8,
+      "reference_cases": 8,
+      "status_counts": {
+        "cost_tolerance": 59,
+        "projected_gradient_tolerance": 2,
+        "step_tolerance": 3
+      }
+    },
+    "random_20_sigma010": {
+      "cases": 64,
+      "points": 20,
+      "sigma": 0.01,
+      "neural": {
+        "D_rmse": 0.014399424634084251,
+        "k_rmse": 0.38773712778276787,
+        "normalized_parameter_rmse": 0.14191064435093523,
+        "field_relative_l2": 0.016464259498084558,
+        "replay_rmse": 0.01822006301993166
+      },
+      "refined": {
+        "D_rmse": 0.007594332234185976,
+        "k_rmse": 0.29362363644244005,
+        "normalized_parameter_rmse": 0.1009362845906866,
+        "field_relative_l2": 0.005110810691387765,
+        "replay_rmse": 0.009227821782953187
+      },
+      "midpoint": {
+        "D_rmse": 0.007594334158382677,
+        "k_rmse": 0.293623728222932,
+        "normalized_parameter_rmse": 0.10093631538944872
+      },
+      "parameter_error_improved_cases": 44,
+      "objective_nonincreasing_cases": 64,
+      "warm_mean_evaluations": 5.671875,
+      "cold_mean_evaluations": 6.46875,
+      "warm_mean_seconds": 0.16135892343754676,
+      "cold_mean_seconds": 0.18384006406358822,
+      "rank_deficient_cases": 0,
+      "bound_active_cases": 4,
+      "max_reference_relative_cost_gap": 3.239310714257593e-13,
+      "reference_cost_agreement_cases": 8,
+      "reference_cases": 8,
+      "status_counts": {
+        "cost_tolerance": 62,
+        "step_tolerance": 2
+      }
+    },
+    "random_20_sigma030": {
+      "cases": 64,
+      "points": 20,
+      "sigma": 0.03,
+      "neural": {
+        "D_rmse": 0.018447487876728556,
+        "k_rmse": 0.44615956103272003,
+        "normalized_parameter_rmse": 0.167709031596057,
+        "field_relative_l2": 0.02121970572560083,
+        "replay_rmse": 0.03192492617760749
+      },
+      "refined": {
+        "D_rmse": 0.017309971941699535,
+        "k_rmse": 0.5603378597932737,
+        "normalized_parameter_rmse": 0.19772292643175,
+        "field_relative_l2": 0.014003396149695464,
+        "replay_rmse": 0.027752808780118855
+      },
+      "midpoint": {
+        "D_rmse": 0.017309956270135738,
+        "k_rmse": 0.5603363238454866,
+        "normalized_parameter_rmse": 0.1977224462729572
+      },
+      "parameter_error_improved_cases": 34,
+      "objective_nonincreasing_cases": 64,
+      "warm_mean_evaluations": 6.53125,
+      "cold_mean_evaluations": 7.203125,
+      "warm_mean_seconds": 0.1947317406234106,
+      "cold_mean_seconds": 0.21336332500050048,
+      "rank_deficient_cases": 0,
+      "bound_active_cases": 17,
+      "max_reference_relative_cost_gap": 1.778877049383174e-12,
+      "reference_cost_agreement_cases": 8,
+      "reference_cases": 8,
+      "status_counts": {
+        "cost_tolerance": 61,
+        "iteration_limit": 1,
+        "projected_gradient_tolerance": 2
+      }
+    },
+    "late_20_sigma010": {
+      "cases": 64,
+      "points": 20,
+      "sigma": 0.01,
+      "neural": {
+        "D_rmse": 0.015931498447039606,
+        "k_rmse": 0.4095901579044151,
+        "normalized_parameter_rmse": 0.15156279890174762,
+        "field_relative_l2": 0.0192628785781326,
+        "replay_rmse": 0.022924754216662742
+      },
+      "refined": {
+        "D_rmse": 0.007984783893593654,
+        "k_rmse": 0.2861225008438462,
+        "normalized_parameter_rmse": 0.09936829188752996,
+        "field_relative_l2": 0.0045409530519440544,
+        "replay_rmse": 0.009291255613569069
+      },
+      "midpoint": {
+        "D_rmse": 0.00798478358423038,
+        "k_rmse": 0.28612258208491437,
+        "normalized_parameter_rmse": 0.09936831550109022
+      },
+      "parameter_error_improved_cases": 49,
+      "objective_nonincreasing_cases": 64,
+      "warm_mean_evaluations": 5.328125,
+      "cold_mean_evaluations": 6.28125,
+      "warm_mean_seconds": 0.15967007812378142,
+      "cold_mean_seconds": 0.1828942468769128,
+      "rank_deficient_cases": 0,
+      "bound_active_cases": 7,
+      "max_reference_relative_cost_gap": 8.362842416387762e-14,
+      "reference_cost_agreement_cases": 8,
+      "reference_cases": 8,
+      "status_counts": {
+        "cost_tolerance": 58,
+        "step_tolerance": 6
+      }
+    }
+  },
+  "note": "Repeated observation conditions on the same physical cases; no ground-truth D/k enters fitting"
+}

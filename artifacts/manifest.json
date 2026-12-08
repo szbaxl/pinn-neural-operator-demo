@@ -16,6 +16,8 @@
     "results/fields.npz": "0a0ed957df9d9613257e9c76083a45be5d0d8e729a2b131835d4daab9a247611",
     "results/observations.npz": "35fa35a072a4e92747d6a25edf24e90acbce8af9ba452a093d94e1146d976de4",
     "results/posterior.npz": "d807426e2dd1c2d44bbbd046c33cfa19abaaaa2a1eb316333e621c33f1b3d5e9",
+    "results/refinement/evaluation.npz": "2be6f02647024d38d2e675568328437782893d8ac554702f8ee56f14170998f5",
+    "results/refinement/failure_surface.npz": "6213be7cd1db68dfead355407b0f6be68758525e1b7ecf0ea561bbb9e8b6e868",
     "results/sensor_design/neural_design_observations.npz": "d1a21b89243ef5c5052c4cb5be081347af79e4e9ad57bca55cb8020563cdd585",
     "results/sensor_design/numerical_design_observations.npz": "1919f8bc68e1fe3b836099e3164321723d914650a6da41990fdc67cf70a71940",
     "results/sensor_design/results.npz": "5df69e64c2e215600b1f5244f6d9889bc4af8e41bc6f4bfaf94e14bd49584e28",

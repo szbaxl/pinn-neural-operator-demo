@@ -12,6 +12,10 @@ The examples use a one-dimensional diffusion–reaction equation with a cubic si
 
 This equation omits electrostatic drift, interface reactions and polarization dynamics. A device application would need the corresponding multiphysics model, dimensional quantities and experimental data.
 
+## Numerical recovery
+
+The learning-assisted recovery study adds tangent-linear derivatives, bounded numerical refinement and installed-wheel verification. It reuses the earlier cases for solver development and reports both improvements and noise-driven estimation failures. Source/noise remain known, and numerical convergence does not establish physical-parameter accuracy. [Methods](refinement.md) and [results](../results/refinement.md).
+
 ## Next steps
 
 1. Repeat ablations over several seeds and compare at matched wall-clock budgets.

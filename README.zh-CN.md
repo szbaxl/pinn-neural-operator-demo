@@ -1,103 +1,62 @@
 # PINN 与神经算子逆问题实践 Demo
 
-用一维非线性扩散反应方程练习 PINN、DeepONet 和条件归一化流。内容包括正向求解、稀疏观测参数识别、后验估计、源函数设计和测量点选择。当前逆问题实验支持不同数量和位置的观测。
+从稀疏观测恢复非线性扩散反应方程的物理参数。主流程包括可变长度观测编码、PDE 灵敏度方程、带边界约束的数值修正，以及独立回代和失败案例分析。
 
-[英文说明](README.md) · [模型与方法](docs/methods.md) · [安装与运行](docs/reproduce.md) · [实验结果](results/benchmark.md)
+[英文说明](README.md) · [代码导读](docs/implementation.md) · [数学推导](docs/refinement.md) · [参数恢复实验](results/refinement.md)
 
-![正向与逆问题结果](figures/overview.png)
+## 先运行仓库中的案例
 
-## 模型
-
-在无量纲空间和时间 `x,t ∈ [0,1]` 上求解：
-
-```math
-u_t = D u_{xx} - k u^3 + s(x)\,[1+0.5\sin(2\pi t)],
-\qquad u(0,t)=u(1,t)=u(x,0)=0.
-```
-
-`D` 为扩散系数，`k` 为反应系数，源函数 `s(x)` 由三个系数控制。正向任务根据参数和源函数预测场；逆问题根据少量观测和已知源函数识别 `(D,k)`。
-
-## 内容
-
-| 任务 | 方法 | 文档与结果 |
-|---|---|---|
-| 正向预测 | DeepONet，比较数据损失与附加 PDE 残差 | [方法](docs/methods.md)、[结果](results/benchmark.md) |
-| 可变观测布局反演 | 掩码集合编码器与物理正则化 DeepONet 解码器 | [方法](docs/variable-sensors.md)、[三种子实验](results/variable-sensors.md) |
-| 固定布局反演与逐例拟合 | 原有逆编码器或 PINN | [方法](docs/deterministic-inverse.md)、[结果](results/deterministic-inverse.md) |
-| 贝叶斯反演 | 二维网格积分与数值锚点偏差校正 | [方法](docs/methods.md)、[结果](results/benchmark.md) |
-| 条件后验采样 | Conditional RealNVP | [方法](docs/conditional-generation.md)、[结果](results/conditional-generation.md) |
-| 逆向设计 | 通过 DeepONet 优化源函数，再回代数值求解器 | [结果](results/benchmark.md) |
-| 测量点规划 | 基于参数灵敏度的贪心选择 | [方法](docs/sensor-design.md)、[结果](results/sensor-design.md) |
-
-算子模型采用 DeepONet 的分支/主干结构，并加入 PDE 残差。原始 PINO 使用的 FNO 是另一种架构。
-
-## 可变观测布局
-
-集合编码器同时读取坐标和测量值，用掩码处理不同长度的观测，并以均值和最大值聚合。它估计的参数进入场解码器，PDE 损失可同时更新两部分。
-
-实验使用三个训练种子，对照有无额外 PDE 损失，评估未见过的 8/20 点布局、两档噪声，以及 32 点和仅含后期观测的压力场景。数值最小二乘和逐例 PINN 使用相同的观测做小规模对照。具体设置、误差和适用范围见[结果报告](results/variable-sensors.md)。
-
-在 20 点、噪声标准差 0.01 的条件下，三种子平均场误差为 2.43%，按参数区间归一化的参数 RMSE 为 14.78%。额外 PDE 损失降低了方程残差，但这组实验没有显示参数精度收益。
-
-![可变观测布局逆问题实验](figures/variable_sensors.png)
-
-核心代码：[集合编码器](src/opentwin/sensor_inverse.py)、[训练流程](src/opentwin/train_sensor_inverse.py)、[对照实验](src/opentwin/sensor_inverse_benchmark.py)、[不变性与梯度验证](tests/test_sensor_inverse.py)。
-
-## 安装
-
-建议使用 Python 3.12 和独立环境，CPU 即可运行。
+建议使用 Python 3.12。创建并激活独立环境后执行：
 
 ```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# Linux/macOS: source .venv/bin/activate
+python -m pip install "torch>=2.2,<3" --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -e ".[dev]"
+python -m opentwin.verify_release
 python -m pytest -q
 ```
 
-## 运行
-
-基础实验包含正向训练、逐例 PINN、网格后验和源函数优化：
+核验命令会重新加载六份集合模型，复算已记录的预测和误差，检查优化轨迹，并对仅含测量值和已知条件的案例做参数反演。它使用仓库自带的权重和数据，CPU 即可运行，报告写入 `outputs/release_audit.json`。
 
 ```bash
-python -m opentwin.experiment --output outputs/benchmark
+python scripts/check_wheel.py
 ```
 
-使用仓库中的权重直接预测参数，或为当前观测重新拟合一个 PINN：
+这个检查会离线构建 wheel，在新目录安装，从空工作目录启动隔离 Python，确认导入的是安装包后再运行核验。数值依赖复用当前环境；案例与权重通过明确的仓库路径读取。
+
+## 主要实现
+
+| 部分 | 代码与验证 |
+|---|---|
+| 可变观测集合 | [共享点编码与掩码聚合](src/opentwin/sensor_inverse.py)，验证顺序不变性、填充和梯度传递 |
+| PDE 参数导数 | [联立求解状态与灵敏度方程](src/opentwin/sensitivities.py)，用解析极限、网格收敛和独立差分检验 |
+| 有界优化 | [活跃面枚举、SVD 最小二乘、阻尼与回溯](src/opentwin/refinement.py)，保留边界回归案例 |
+| 控制变量实验 | [相同观测下比较学习初值、中点初值和 SciPy 参考](src/opentwin/refinement_study.py) |
+| 可复现交付 | [数值与权重核验](src/opentwin/verify_release.py)、[安装包核验](scripts/check_wheel.py)和自动检查 |
+
+当前未知量只有扩散系数 `D` 和反应系数 `k`，源函数及噪声水平已知。数值优化在参数区间归一化后的坐标中进行，输出停止原因、残差、局部秩和边界状态。推导、实现选择和适用范围见[代码导读](docs/implementation.md)。
+
+## 实验能说明什么
+
+同一批 64 个物理案例分别测试五种观测条件，共 320 次修正。自写优化器在 40 个抽样参考检查中的目标函数值与 SciPy 解一致；全部修正的拟合目标均未增加。
+
+20 点、噪声标准差 0.01 时，归一化参数 RMSE 从 14.19% 降至 10.09%，数值回代场误差从 1.65% 降至 0.51%。8 点、噪声标准差 0.03 时，参数 RMSE 反而从 18.65% 升至 22.60%，尽管观测拟合和场误差有所改善。
+
+报告保留了误差变差、参数触及边界和达到迭代预算的情况，并展示一个按明确规则选出的失败案例、代价曲面和迭代路径。它们帮助区分优化器错误、观测信息不足与噪声引起的估计偏差。
+
+![参数恢复与失败案例](figures/refinement.png)
+
+## 导出参数和场
 
 ```bash
-python -m opentwin.solve_inverse --method operator --observations results/observations.npz --source 2.1 0.15 -0.12 --sigma 0.01 --verify --output outputs/operator_inverse.npz
-python -m opentwin.solve_inverse --method pinn --observations results/observations.npz --source 2.1 0.15 -0.12 --steps 3000 --verify --output outputs/pinn_inverse.npz
+python -m opentwin.solve_inverse --method set-operator --observations results/variable_sensors/example_observations.npz --source 2.1 0.15 -0.12 --sigma 0.01 --refine --verify --output outputs/refined_inverse.npz
 ```
 
-两种方法都输出参数点估计和重建场。逆算子的离线训练使用合成参数标签；逐例 PINN 只使用当前观测和 PDE。`--verify` 会额外调用数值求解器检查估计结果。
+去掉 `--refine` 可直接使用神经网络预测。加入修正时，最终场由修正后的参数重新数值求解，避免参数已更新但场仍来自旧估计。输出用 `field_backend` 区分计算方式。
 
-使用十二个测量点直接预测参数：
+## 其他实验与范围
 
-```bash
-python -m opentwin.solve_inverse --method set-operator --observations results/variable_sensors/example_observations.npz --source 2.1 0.15 -0.12 --sigma 0.01 --verify --output outputs/set_inverse.npz
-```
+原有项目还包括 [DeepONet 正向学习](docs/methods.md)、[逐例 PINN](docs/deterministic-inverse.md)、[条件后验生成](docs/conditional-generation.md)和[测量点规划](docs/sensor-design.md)。[三种子实验](results/variable-sensors.md)比较集合模型的训练稳定性和额外 PDE 损失。
 
-这个接口接收任意顺序的坐标和观测值，并输出测点数量、坐标、源函数和噪声是否处于训练范围。训练测点数为 4–24；超出范围时仍可计算，但不能据此认为泛化已经得到验证。
+所有数据均为无量纲一维方程的合成数据。集合编码器使用合成参数标签训练；数值修正是确定性反演，没有输出后验或校准置信区间。优化实验复用了已有案例来检查求解器，不作为全新的机器学习测试集。真实器件应用仍需替换物理模型并进行实验标定。
 
-生成条件后验样本：
-
-```bash
-python -m opentwin.sample_posterior --observations results/posterior.npz --source 2.1 0.15 -0.12 --sigma 0.01 --samples 10000 --output outputs/generated_posterior.npz
-```
-
-选择八个测量点：
-
-```bash
-python -m opentwin.plan_sensors --method neural --source 2.1 0.15 -0.12 --budget 8 --output outputs/sensor_plan.json
-```
-
-原有逆编码器和条件流要求固定的 20 点观测布局；集合编码器和逐例 PINN 可以使用其他位置的观测。详细训练命令见[复现指南](docs/reproduce.md)。
-
-## 范围
-
-数据全部由无量纲的一维方程生成。若用于电化学器件，需要替换物理方程，并补充单位、材料参数和实验标定。
-
-当前源函数属于三个系数控制的子空间，后验只含两个未知量，可变观测布局实验使用三个训练种子，其他早期实验使用单个训练种子。部分测试中 PDE 残差下降但参数误差没有改善，代理误差也会影响后验和逆向设计，具体结果保留在各项报告中。
-
-代码、模型权重、训练记录和数值数组分别位于 `src/`、`artifacts/` 和 `results/`。[开发日志](docs/development-log.md)记录功能变更。
+详细复现命令见[运行指南](docs/reproduce.md)，变更见[开发日志](docs/development-log.md)。

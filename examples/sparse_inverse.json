@@ -1,0 +1,6 @@
+{
+  "observations": "results/variable_sensors/example_observations.npz",
+  "checkpoint": "artifacts/sensor_inverse.pt",
+  "source": [2.1, 0.15, -0.12],
+  "sigma": 0.01
+}

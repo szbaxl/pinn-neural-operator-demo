@@ -8,7 +8,8 @@ import torch
 from .deterministic_inverse import make_inputs, load_inverse_operator
 from .sensor_inverse import make_sensor_batch, load_sensor_inverse, training_domain
 from .learning import fit_pinn
-from .physics import BOUNDS, observation_layout, observe
+from .physics import BOUNDS, observation_layout, observe, solve
+from .refinement import refine_parameters
 
 
 def read_measurements(path):
@@ -34,9 +35,11 @@ def main():
     parser.add_argument("--initial", nargs=2, type=float, default=None, metavar=("D", "k"))
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--verify", action="store_true", help="Independently replay the point estimate with the PDE solver")
+    parser.add_argument("--refine", action="store_true", help="Refine the initial estimate with tangent-linear PDE derivatives")
+    parser.add_argument("--refine-steps", type=int, default=20)
     parser.add_argument("--output", default="outputs/point_inverse.npz")
     args = parser.parse_args()
-    if not np.isfinite(args.source).all() or not np.isfinite(args.sigma) or args.sigma <= 0 or args.steps < 1:
+    if not np.isfinite(args.source).all() or not np.isfinite(args.sigma) or args.sigma <= 0 or min(args.steps, args.refine_steps) < 1:
         raise ValueError("Expected finite source, positive noise scale and positive PINN step budget")
     if args.initial is not None and (not np.isfinite(args.initial).all() or
         np.any(np.asarray(args.initial) <= BOUNDS[:2, 0]) or np.any(np.asarray(args.initial) >= BOUNDS[:2, 1])):
@@ -73,16 +76,28 @@ def main():
             parameters = model.theta()[:2].numpy()
             field = model(query).numpy().reshape(len(t), len(x))
             predicted = model(coords).numpy()
+    initial_parameters = parameters.copy()
+    refinement = None
+    if args.refine:
+        parameters, refinement = refine_parameters(coordinates, measurements, args.source, parameters,
+                                                    sigma=args.sigma, max_iterations=args.refine_steps)
+        _, _, field = solve(np.r_[parameters, args.source], nx=len(x), times=t)
+        predicted = observe(np.r_[parameters, args.source], coordinates, nx=len(x))
     report = {"method": args.method, "parameters": parameters.tolist(), "source": args.source,
               "observation_rmse": float(np.mean((predicted-measurements)**2)**.5),
               "elapsed_seconds_including_loading_or_fitting": time.perf_counter()-start,
-              "bayesian_inference": False, "pde_replay_performed": args.verify}
+              "bayesian_inference": False, "pde_replay_performed": args.verify or args.refine,
+              "field_backend": "numerical_129_nodes" if args.refine else "neural"}
+    if refinement is not None:
+        report["refinement"] = refinement
     if args.method == "set-operator":
         report["training_domain_checks"] = domain
         report["within_declared_training_domain"] = all(domain.values())
         report["measurement_count"] = len(measurements)
     arrays = {"parameters": parameters, "x": x, "t": t, "field": field,
               "coordinates": coordinates, "measurements": measurements, "predicted_measurements": predicted}
+    if args.refine:
+        arrays["initial_parameters"] = initial_parameters
     if args.verify:
         replay = observe(np.r_[parameters, args.source], coordinates, nx=129)
         arrays["numerical_replay"] = replay
@@ -92,7 +107,8 @@ def main():
     np.savez_compressed(output, **arrays)
     output.with_suffix(".json").write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
     if args.method == "pinn":
-        torch.save({"state_dict": model.state_dict(), "coefficients": args.source}, output.with_suffix(".pt"))
+        torch.save({"state_dict": model.state_dict(), "coefficients": args.source,
+                    "parameters_before_numerical_refinement": initial_parameters.tolist()}, output.with_suffix(".pt"))
     print(json.dumps(report, indent=2), flush=True)
 
 

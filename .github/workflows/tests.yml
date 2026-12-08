@@ -11,9 +11,7 @@ jobs:
       - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e '.[dev]'
       - run: python -m pytest -q
-      - name: Run the bundled variable-layout inverse model
-        run: >-
-          python -m opentwin.solve_inverse --method set-operator
-          --observations results/variable_sensors/example_observations.npz
-          --source 2.1 0.15 -0.12 --sigma 0.01 --verify
-          --output outputs/set_inverse.npz
+      - name: Verify shipped scores and PDE refinement
+        run: python -m opentwin.verify_release
+      - name: Verify the installed wheel outside the source tree
+        run: python scripts/check_wheel.py

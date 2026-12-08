@@ -16,6 +16,17 @@ python -m pytest -q
 
 The recorded runs used NumPy 1.26.4, SciPy 1.13.1, PyTorch 2.12.0 CPU and Matplotlib 3.9.2. If a mixed Conda environment reports duplicate OpenMP runtimes, use a clean environment with pip NumPy/SciPy wheels instead of setting `KMP_DUPLICATE_LIB_OK`.
 
+## Release and recovery checks
+
+```bash
+python -m opentwin.verify_release
+python scripts/check_wheel.py
+python -m opentwin.refinement_study --output outputs/refinement
+python -m opentwin.refinement_report --results outputs/refinement
+```
+
+The audit checks tracked artifacts and recomputes results with the shipped models. The wheel check imports an installed distribution from an empty working directory. The recovery study compares learned and midpoint starts with the same numerical solver and a separate SciPy reference. See [implementation](implementation.md), [derivation](refinement.md) and [results](../results/refinement.md).
+
 ## Base experiment
 
 ```bash
